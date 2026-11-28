@@ -996,3 +996,10 @@ button.currency { color: inherit; font-family: inherit; cursor: pointer; }
 .gen-pick .gp b { display: block; font-size: 12px; }
 .gen-pick .gp small { display: block; font-size: 10px; color: #c8b8e8; line-height: 1.45; }
 .brief-tip { font-size: 11px; color: #c8b8e8; text-align: center; margin-top: 6px; }
+/* 案内役がリンに交代した後 */
+#navi.rin { animation: none; }
+#navi.rin .pt { width: 100%; height: auto; aspect-ratio: 1; box-shadow: 0 0 18px rgba(192,112,255,.7); }
+#navi.rin .pt i { display: none; }
+.mini-navi.rin { background: none; box-shadow: 0 0 10px rgba(192,112,255,.8); }
+.mini-navi.rin .pt { width: 34px; height: 34px; }
+.mini-navi.rin .pt i { display: none; }

@@ -90,6 +90,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
   function renderHome() {
     updateCurrency();
     renderAdjutant();
+    applyNavi();
     const cleared = Object.keys(save.cleared).length;
     $('#home-name').textContent = save.playerName || '召喚士';
     $('#btn-install').hidden = !installPrompt;
@@ -109,6 +110,21 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && $('#screen-home').classList.contains('active')) renderHome();
   });
+  // 案内役：第二部 第3章の冒頭でルミナが去った後は、リン
+  const rinNavi = () => !!save.story['Ⅱ3-1-pre'] && owns(TD.ANCIENT.hero);
+  const naviLines = () => rinNavi() ? TD.NAVI_LINES_RIN : TD.NAVI_LINES;
+  const miniNavi = () => rinNavi() ? `<span class="mini-navi rin">${TD.portraitHTML(TD.ANCIENT.hero)}</span>` : '<span class="mini-navi"></span>';
+  let naviSvg = null;
+  function applyNavi() {
+    const n = $('#navi'), rin = rinNavi();
+    if (naviSvg == null) naviSvg = n.innerHTML;
+    if (n.classList.contains('rin') === rin) return;
+    n.classList.toggle('rin', rin);
+    n.innerHTML = rin ? TD.portraitHTML(TD.ANCIENT.hero, true) : naviSvg;
+    n.setAttribute('aria-label', rin ? '英雄王リン' : '精霊ルミナ');
+    $('.navi-name').textContent = rin ? 'リン' : 'ルミナ';
+    naviSay(naviLines()[0]);
+  }
   function naviSay(text) {
     const b = $('#navi-bubble');
     b.textContent = text.replace(/\{name\}/g, save.playerName || '召喚士');
@@ -133,8 +149,8 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
   });
 
   $('#navi').addEventListener('click', () => {
-    lineIdx = (lineIdx + 1) % TD.NAVI_LINES.length;
-    naviSay(TD.NAVI_LINES[lineIdx]);
+    lineIdx = (lineIdx + 1) % naviLines().length;
+    naviSay(naviLines()[lineIdx]);
     const n = $('#navi');
     n.classList.remove('poke'); void n.offsetWidth; n.classList.add('poke');
   });
@@ -220,7 +236,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
       save.playerName = name;
       if (id === 'prologue') save.story.prologue = true;
       persist();
-      naviSay(TD.NAVI_LINES[0]);
+      naviSay(naviLines()[0]);
     });
   }
   const storyFor = (st, kind) => { const id = `${st.id}-${kind}`; return TD.STORY[id] ? id : null; };
@@ -445,7 +461,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
       : `経験の書 ×${TD.stageExp(st)}・魔晶石 ×${first ? st.reward + '（初回）' : `${TD.REPEAT_REWARD.base}（★3なら${TD.REPEAT_REWARD.star3}）`}`;
     const body = modal(
       `<div class="brief-head"><span class="st-id">${st.id}</span>${esc(st.name)}</div>` +
-      `<div class="brief-navi"><span class="mini-navi"></span><p>${esc(st.brief)}</p></div>` +
+      `<div class="brief-navi">${miniNavi()}<p>${esc(st.brief)}</p></div>` +
       (st.map.join('').split('G').length - 1 >= 2 ? `<div class="brief-goals">⚠ 守る拠点が2つあります（どちらに届いてもライフが減ります）</div>` : '') +
       `<div class="brief-sec">出現する敵</div><ul class="enemy-list">${enemies}</ul>` +
       `<div class="brief-sec">出撃メンバー${st.lock >= 5 ? '' : `<small class="brief-stars${TD.partyValid(P) ? '' : ' over'}">副官以外の★ ${TD.partyStars(P)} / ${TD.ADJUTANT.starCap}</small>`}</div><div class="brief-party">${party}</div>` +
@@ -925,7 +941,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
     const R = st.reverse;
     const body = modal(
       `<div class="brief-head"><span class="st-id">${st.id}</span>${esc(st.name)}</div>` +
-      `<div class="brief-navi"><span class="mini-navi"></span><p>${esc(st.brief)}</p></div>` +
+      `<div class="brief-navi">${miniNavi()}<p>${esc(st.brief)}</p></div>` +
       `<div class="brief-sec">守る英雄たち（AI）</div><div class="brief-party">${R.heroes.map(h => `<span class="bp">${TD.portraitHTML(h.id)}<small>${h.t ? `${h.t}秒後` : 'Lv' + h.lv}</small></span>`).join('')}</div>` +
       `<div class="brief-sec">召喚できる魔物</div><ul class="enemy-list">${R.hand.map(h => `<li>${TD.elemChip(TD.ENEMIES[h.e].element)}${esc(TD.ENEMIES[h.e].name)}<small>　魔力${h.cost}${h.limit ? `・${h.limit}回まで` : ''}</small></li>`).join('')}</ul>` +
       (ownedGenerals(st).length ? `<div class="brief-sec">出陣する将<small class="brief-stars">${GENERAL_MAX}人まで・タップで選ぶ</small></div><div class="gen-pick"></div>` : '') +
@@ -1259,7 +1275,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
   // ---------- 起動 ----------
   $('#title-screen').addEventListener('click', () => {
     $('#title-screen').classList.add('hide');
-    naviSay(TD.NAVI_LINES[0]);
+    naviSay(naviLines()[0]);
     // 起動時の流れ：プロローグ → 初回プレゼント（ログイン報酬はデイリーミッションで受け取る）
     const after = () => {
       for (const sid in TD.STORY) if (TD.STORY[sid].join && save.story[sid] && !owns(TD.STORY[sid].join)) joinDark(TD.STORY[sid].join, false);
