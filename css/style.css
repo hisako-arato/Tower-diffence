@@ -1003,3 +1003,17 @@ button.currency { color: inherit; font-family: inherit; cursor: pointer; }
 .mini-navi.rin { background: none; box-shadow: 0 0 10px rgba(192,112,255,.8); }
 .mini-navi.rin .pt { width: 34px; height: 34px; }
 .mini-navi.rin .pt i { display: none; }
+/* 物語の分かれ道（第二部 第3章の入口） */
+.route-lead { text-align: center; font-size: 13px; line-height: 1.7; color: #e8e0ff; margin: 4px 0 12px; }
+.route-card { display: block; width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 10px; border-radius: 12px; color: #fff; border: 2px solid; }
+.route-card b { display: block; font-size: 17px; letter-spacing: .05em; }
+.route-card small { display: block; font-size: 11px; opacity: .85; margin: 2px 0 6px; }
+.route-card span { display: block; font-size: 12px; line-height: 1.55; color: #ece4ff; }
+.route-card.king { background: linear-gradient(135deg, #3a1060, #180826); border-color: #c070ff; }
+.route-card.lumina { background: linear-gradient(135deg, #1a3a70, #0c1830); border-color: #8fd0ff; }
+.route-note { font-size: 11px; color: #c8b8e8; text-align: center; }
+.route-q { text-align: center; font-size: 14px; line-height: 1.8; margin: 8px 0 16px; }
+.route-q b { color: #ffd86a; }
+.route-title { margin: 14px 4px 6px; font-size: 12px; font-weight: 900; letter-spacing: .1em; color: #d8b8ff; border-left: 3px solid #c070ff; padding-left: 8px; }
+.route-title.gaiden { color: #b8e4ff; border-color: #8fd0ff; }
+.q-card.fork { border-color: #ffd86a; box-shadow: 0 0 12px rgba(255,216,106,.45); }

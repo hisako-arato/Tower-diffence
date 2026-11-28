@@ -897,6 +897,17 @@ window.TD = window.TD || {};
       }
 
       this.updateEnemies(dt);
+      if (this._summons) {   // 呼ばれた魔物は、呼んだ者のそばから同じ道を進む
+        for (const sm of this._summons) for (let i = 0; i < sm.n; i++) {
+          this.spawn(sm.type, 0);
+          const m = this.enemies[this.enemies.length - 1], f = sm.from;
+          m.route = f.route; m.idx = f.idx; m.x = f.x + (Math.random() - 0.5) * 20; m.y = f.y + (Math.random() - 0.5) * 20;
+          this.totalEnemies++;
+          this.fx.push({ type: 'ring', x: m.x, y: m.y, r0: 4, r1: 22, t: 0, dur: 0.4, color: '#a060ff' });
+        }
+        this.toast(`${this._summons[0].from.def.name}が魔物を呼んだ！`);
+        this._summons = null;
+      }
       this.updateUnits(dt);
       this.updateShots(dt);
       this.updateWarns(dt);
@@ -996,6 +1007,14 @@ window.TD = window.TD || {};
         }
         // 光の障壁（結界の守護像）：一定時間ごとに数秒間、攻撃が効かなくなる
         if (!e.def.barrier && e.barrierOn > 0) e.barrierOn -= dt;   // 攻守反転の権能「原初の咆哮」
+        // 永遠の王（外伝）：一定時間ごとに、そばへ魔物を呼ぶ
+        if (e.def.summon) {
+          const sm = e.def.summon;
+          if ((e.sumCd = (e.sumCd == null ? sm.first : e.sumCd) - dt) <= 0) {
+            e.sumCd = sm.every;
+            (this._summons = this._summons || []).push({ from: e, type: sm.e, n: sm.n });
+          }
+        }
         // 神ルミナ「封印の光」：一定時間ごとに配下を1人選んで封じる（攻撃力の一番高い者を狙う）
         if (e.def.seal && this.units.length) {
           const sl = e.def.seal;
@@ -1748,6 +1767,16 @@ window.TD = window.TD || {};
           g.fillStyle = body; g.beginPath(); g.arc(x, y, s * 0.8, 0, Math.PI * 2); g.fill(); g.stroke();
           g.strokeStyle = '#ffd86a'; g.lineWidth = 2;
           g.beginPath(); g.ellipse(x, y - s * 1.05, s * 0.55, s * 0.18, 0, 0, Math.PI * 2); g.stroke();
+          break;
+        }
+        case 'king': { // 永遠の王（外伝）：黒い影に金の王冠、紫の気配
+          const aura = performance.now() / 260;
+          g.fillStyle = 'rgba(120,40,200,.25)'; g.beginPath(); g.arc(x, y, s * 1.45 + Math.sin(aura) * 2, 0, Math.PI * 2); g.fill();
+          g.fillStyle = e.flash > 0 ? '#fff' : '#120818'; g.strokeStyle = '#7a40c0'; g.lineWidth = 2;
+          g.beginPath(); g.arc(x, y, s, 0, Math.PI * 2); g.fill(); g.stroke();
+          g.fillStyle = '#ffd23f'; g.strokeStyle = '#7a4a08'; g.lineWidth = 1;
+          g.beginPath(); g.moveTo(x - s * 0.7, y - s * 0.7); g.lineTo(x - s * 0.7, y - s * 1.35); g.lineTo(x - s * 0.35, y - s * 1.0); g.lineTo(x, y - s * 1.5);
+          g.lineTo(x + s * 0.35, y - s * 1.0); g.lineTo(x + s * 0.7, y - s * 1.35); g.lineTo(x + s * 0.7, y - s * 0.7); g.closePath(); g.fill(); g.stroke();
           break;
         }
         case 'knight': { // 王都騎士：兜と赤い羽根飾り、盾

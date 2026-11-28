@@ -19,6 +19,8 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let save = TD.Save.load();
+  // 分岐ができる前に第3章以降を進めていたデータは、「王として進む」を選んだことにする
+  if (!save.route && TD.STAGES.some(st => st.route === 'king' && (save.cleared[st.id] || save.story[st.id + '-pre']))) save.route = 'king';
   TD.prefs = save.opts;
   let battle = null, currentStage = null;
   let partyCtx = null;   // 編成画面を第二部のステージから開いた時、そのステージ
@@ -227,7 +229,8 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
       renderHome();
       // 4-5 のその後を見終えた時点でリンがいなければ、強制召喚イベント
       if (id === '4-5-post' && !owns(TD.ANCIENT.hero)) { checkForcedRin(cb); return; }
-      if (TD.STORY[id].endroll) { endRoll(cb); return; }
+      if (TD.STORY[id].endroll) { endRoll(cb, TD.STORY[id].endroll); return; }
+      if (id === 'Ⅱ2-5-post' && !save.route) { chooseRoute(cb); return; }
       const j = TD.STORY[id].join;
       if (j && !owns(j)) { joinDark(j, true, cb); return; }
       cb && cb();
@@ -267,7 +270,55 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
   }
 
   // ---------- ステージ選択 ----------
-  function stageUnlocked(i) { return i === 0 || save.cleared[TD.STAGES[i - 1].id] > 0; }
+  // ---------- 第二部の分岐（主ルート king ／ 外伝 lumina） ----------
+  const finalCleared = r => save.cleared[TD.ROUTE_FINAL[r]] > 0;
+  const otherRoute = r => r === 'king' ? 'lumina' : 'king';
+  const routeOpen = r => save.route === r || finalCleared(otherRoute(r)) || finalCleared(r);
+  function stageUnlocked(i) {
+    const st = TD.STAGES[i];
+    if (st.route && !routeOpen(st.route)) return false;
+    if (st.after) return save.cleared[st.after] > 0;
+    return i === 0 || save.cleared[TD.STAGES[i - 1].id] > 0;
+  }
+  function lockHint(st) {
+    if (st.route && !routeOpen(st.route)) return save.route ? 'もう一方の物語をクリアすると解放' : 'Ⅱ2-5クリア後、物語の分かれ道で選ぶと解放';
+    const i = TD.STAGES.indexOf(st);
+    return `${st.after || TD.STAGES[i - 1].id}クリアで解放`;
+  }
+  // 次のステージ：同じルートの次。分かれ道（Ⅱ2-5）の次は、選んだルートの最初
+  function nextStage(st) {
+    const i = TD.STAGES.indexOf(st);
+    if (i < 0) return null;
+    if (st.id === 'Ⅱ2-5') return save.route ? TD.STAGES.find(s => s.route === save.route) : null;
+    for (let j = i + 1; j < TD.STAGES.length; j++) if ((TD.STAGES[j].route || null) === (st.route || null)) return TD.STAGES[j];
+    return null;
+  }
+  // 物語の分かれ道：選んだ後に2段階で確認する
+  function chooseRoute(next) {
+    const R = {
+      king: { name: '王として進む', sub: '主ルート：主人公の物語', desc: '仮面を外した王として、千年前の約束――「永遠」を取り戻しに行く。' },
+      lumina: { name: 'ルミナを追う', sub: '外伝：ルミナの物語', desc: '光の中へ消えた女神を追い、英雄たちとともに王を止める。' },
+    };
+    const pick = () => {
+      const body = modal(`<div class="pause-title">物語の分かれ道</div><div class="route-lead">ここから先の第二部は、二つの物語に分かれます。<br>どちらの視点で進みますか？</div>` +
+        Object.entries(R).map(([k, r]) => `<button class="route-card ${k}" data-r="${k}"><b>${r.name}</b><small>${r.sub}</small><span>${r.desc}</span></button>`).join('') +
+        `<div class="route-note">もう一方の物語は、第二部をクリアすると遊べるようになります</div>`, 'locked');
+      body.querySelectorAll('[data-r]').forEach(b => b.onclick = () => confirm1(b.dataset.r));
+    };
+    const confirm1 = r => {
+      const body = modal(`<div class="pause-title">確認</div><p class="route-q">「${R[r].name}」（${R[r].sub}）を選びます。<br>この選択で良いですか？</p>` +
+        `<div class="btn-row"><button class="btn ghost" data-act="back">選び直す</button><button class="btn primary" data-act="ok">はい</button></div>`, 'locked');
+      body.querySelector('[data-act=back]').onclick = pick;
+      body.querySelector('[data-act=ok]').onclick = () => confirm2(r);
+    };
+    const confirm2 = r => {
+      const body = modal(`<div class="pause-title">最終確認</div><p class="route-q">もう一方の物語（${R[otherRoute(r)].sub}）は、<br>第二部をクリアするまで遊べません。<br><b>本当によろしいですか？</b></p>` +
+        `<div class="btn-row"><button class="btn ghost" data-act="back">選び直す</button><button class="btn primary" data-act="ok">決定する</button></div>`, 'locked');
+      body.querySelector('[data-act=back]').onclick = pick;
+      body.querySelector('[data-act=ok]').onclick = () => { save.route = r; persist(); closeModal(); toast(`「${R[r].name}」を選びました`); renderHome(); next && next(); };
+    };
+    pick();
+  }
   function stageItem(st, open, sub, lockText) {
     const el = document.createElement('button'), best = save.cleared[st.id] || 0;
     el.className = 'stage-item' + (open ? '' : ' locked') + (st.waves.some(w => TD.ENEMIES[w.e].boss) ? ' boss' : '') + (st.type ? ' ' + st.type : '');
@@ -340,7 +391,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
     const list = $('#stage-list'), node = qstack[qstack.length - 1] || { v: 'top' };
     list.innerHTML = '';
     const titles = { top: 'クエスト', proto: '試作', chapters: 'ストーリー', daily: 'デイリー', events: 'イベント', evshop: '交換所' };
-    $('#quest-title').textContent = node.v === 'chapter' ? node.ch.split(/[\s　]/).slice(0, node.ch.startsWith('第二部') ? 2 : 1).join(' ')
+    $('#quest-title').textContent = node.v === 'chapter' ? node.ch.split(/[\s　]/).slice(0, node.ch.startsWith('第二部') ? (node.ch.includes('外伝') ? 3 : 2) : 1).join(' ')
       : node.ev ? (node.v === 'evshop' ? '交換所' : evById(node.ev).short || evById(node.ev).name) : titles[node.v];
     $('#quest-back').textContent = qstack.length ? '‹ 戻る' : '‹ ホーム';
     const add = el => list.appendChild(el);
@@ -369,16 +420,23 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
     } else if (node.v === 'chapters') {
       const chs = chapters();
       const cur = chs.find(ch => { const i = chapterInfo(ch); return i.open && i.cleared < i.sts.length; });
-      let part = 0;
+      let part = 0, fork = false, gaiden = false;
       for (const ch of chs) {
         const i = chapterInfo(ch), p = i.sts[0].part || 1;
         if (p !== part) { part = p; list.insertAdjacentHTML('beforeend', `<div class="part-title">${p === 2 ? '第二部' : '第一部'}</div>`); }
+        // 分かれ道：まだ選んでいなければ、ここで選べる
+        if (i.sts[0].route && !fork) {
+          fork = true;
+          if (!save.route && save.cleared['Ⅱ2-5'] > 0) add(qcard('fork', '物語の分かれ道', '第3章から、二つの物語に分かれます', '選択', () => chooseRoute(() => renderStages())));
+          list.insertAdjacentHTML('beforeend', `<div class="route-title">主ルート　王の物語${save.route === 'king' ? '（選択中）' : ''}</div>`);
+        }
+        if (i.sts[0].gaiden && !gaiden) { gaiden = true; list.insertAdjacentHTML('beforeend', `<div class="route-title gaiden">外伝　ルミナの物語${save.route === 'lumina' ? '（選択中）' : ''}</div>`); }
         const unread = i.open && i.sts.some(st => [storyFor(st, 'pre'), storyFor(st, 'post')].some(id => id && !save.story[id]) && (st === i.sts[0] || save.cleared[i.sts[i.sts.indexOf(st) - 1].id]));
-        add(qcard('chapter', esc(ch.replace(/^第二部\s*/, '')), i.open ? `クリア ${i.cleared}/${i.sts.length}・★${i.stars}/${i.sts.length * 3}` : `${TD.STAGES[TD.STAGES.indexOf(i.sts[0]) - 1].id}クリアで解放`,
+        add(qcard('chapter', esc(ch.replace(/^第二部\s*/, '')), i.open ? `クリア ${i.cleared}/${i.sts.length}・★${i.stars}/${i.sts.length * 3}` : lockHint(i.sts[0]),
           ch === cur ? '進行中' : i.stars === i.sts.length * 3 ? 'COMPLETE' : '', () => qpush({ v: 'chapter', ch }), !i.open));
         if (unread) list.lastChild.insertAdjacentHTML('beforeend', '<span class="st-story">STORY</span>');
       }
-      list.insertAdjacentHTML('beforeend', `<div class="story-next">――「結界の守り手」第二部 完結――</div>`);
+      list.insertAdjacentHTML('beforeend', `<div class="story-next">${finalCleared('king') && finalCleared('lumina') ? '二つの物語の、その先へ――第三部は近日公開予定です' : '――「結界の守り手」第二部 完結――'}</div>`);
     } else if (node.v === 'chapter') {
       list.insertAdjacentHTML('beforeend', `<div class="chapter-title">${esc(node.ch)}</div>`);
       TD.STAGES.forEach((st, i) => {
@@ -386,7 +444,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
         const open = stageUnlocked(i), best = save.cleared[st.id] || 0;
         const el = document.createElement('button');
         el.className = 'stage-item' + (open ? '' : ' locked') + (st.waves.some(w => TD.ENEMIES[w.e].boss) ? ' boss' : '');
-        el.innerHTML = `<span class="st-id">${st.id}</span><span class="st-name">${st.name}<small>${st.recLv ? `推奨Lv${st.recLv}・` : ''}経験の書 ×${TD.stageExp(st)}</small></span>` +
+        el.innerHTML = `<span class="st-id">${st.id}</span><span class="st-name">${st.name}<small>${!open && st.route && !routeOpen(st.route) ? lockHint(st) : `${st.recLv ? `推奨Lv${st.recLv}・` : ''}経験の書 ×${TD.stageExp(st)}`}</small></span>` +
           `<span class="st-stars">${open ? TD.starsHTML(best, 3) : '🔒'}</span>`;
         const unreadStory = open && [storyFor(st, 'pre'), storyFor(st, 'post')].some(id => id && !save.story[id]);
         if (unreadStory) el.insertAdjacentHTML('beforeend', '<span class="st-story">STORY</span>');
@@ -465,7 +523,9 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
       (st.map.join('').split('G').length - 1 >= 2 ? `<div class="brief-goals">⚠ 守る拠点が2つあります（どちらに届いてもライフが減ります）</div>` : '') +
       `<div class="brief-sec">出現する敵</div><ul class="enemy-list">${enemies}</ul>` +
       `<div class="brief-sec">出撃メンバー${st.lock >= 5 ? '' : `<small class="brief-stars${TD.partyValid(P) ? '' : ' over'}">副官以外の★ ${TD.partyStars(P)} / ${TD.ADJUTANT.starCap}</small>`}</div><div class="brief-party">${party}</div>` +
-      (st.lock ? `<div class="brief-goals">${goneN ? '⚠ 編成に、主人公のもとを去った英雄がいます。「編成する」から外すまで出撃できません' : '第二部用の編成で出撃します（第一部・イベントの編成とは別です）'}</div>` : '') +
+      (goneN ? `<div class="brief-goals">⚠ 編成に、このステージで出撃できないキャラがいます。「編成する」から外すまで出撃できません</div>`
+        : st.gaiden ? `<div class="brief-goals">外伝用の編成で出撃します（ほかの編成とは別です）</div>`
+        : st.lock ? `<div class="brief-goals">第二部用の編成で出撃します（第一部・イベントの編成とは別です）</div>` : '') +
       (TD.partyEffectsText(P) ? `<div class="brief-fx">ユニークスキル：${TD.partyEffectsText(P)}</div>` : '') +
       (st.recLv && P.length ? (() => { const avg = Math.round(P.reduce((a, id) => a + save.chars[id].lv, 0) / P.length);
         return `<div class="brief-rec${avg < st.recLv ? ' low' : ''}">推奨Lv ${st.recLv}<small>（編成の平均 Lv${avg}${avg < st.recLv ? '・育成すると楽になります' : ''}）</small></div>`; })() : '') +
@@ -489,27 +549,36 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
   };
 
   // 第二部 第3章以降：主人公のもとを去った英雄は出撃できない（stage.lock 以下の★。keep に名前があれば残る）
-  const lockedIn = (st, id) => !!(st && ((st.lock && TD.CHARS[id].rarity <= st.lock && !(st.keep || []).includes(id))
-    || (TD.CHARS[id].gaiden && st.part === 2 && !st.gaiden)));   // 外伝の神ルミナは、主ルートの第二部では敵なので使えない
-  // 英雄が去るステージでは第二部用の編成を使う。はじめて使う時は、闇の配下とリン、残っている英雄から作る
+  // 外伝：闇の配下とリンは敵なので使えない。英雄はステージごとに増える（maxR：出撃できる★の上限、ban：まだ来ていない英雄）
+  // 外伝の神ルミナ：外伝の外では、外伝をクリアするまで使えない。主ルートの第二部では敵なので使えない
+  function lockedIn(st, id) {
+    const d = TD.CHARS[id];
+    if (st && st.gaiden) return !!(d.dark || id === TD.ANCIENT.hero || (d.rarity <= 5 && d.rarity > (st.maxR || 5)) || (st.ban || []).includes(id));
+    if (d.gaiden && (!finalCleared('lumina') || (st && st.part === 2))) return true;
+    return !!(st && st.lock && d.rarity <= st.lock && !(st.keep || []).includes(id));
+  }
+  // どの編成で出撃するか：外伝は外伝用（party3）、英雄が去る主ルートのステージは第二部用（party2）、それ以外は通常の編成
+  const partyKey = st => st && st.gaiden ? 'party3' : st && st.lock ? 'party2' : 'party';
   function effParty(st) {
-    if (!st || !st.lock) return save.party;
-    if (!save.party2 || !save.party2.length) {
+    const k = partyKey(st);
+    if (k === 'party') return save.party;
+    if (!save[k] || !save[k].length) {   // はじめて使う時は、使える仲間から自動で作る
       const p = [];
       const add = id => { if (p.length < 6 && owns(id) && !p.includes(id) && !lockedIn(st, id)) p.push(id); };
-      save.owned.filter(id => TD.CHARS[id].dark).forEach(add);
-      add(TD.ANCIENT.hero);
+      if (k === 'party3') add('lumina_god');
+      else { save.owned.filter(id => TD.CHARS[id].dark).forEach(add); add(TD.ANCIENT.hero); }
       save.party.forEach(add);
+      save.owned.slice().sort((a, b) => TD.CHARS[b].rarity - TD.CHARS[a].rarity).forEach(add);
       while (p.length > 1 && !(st.lock >= 5 || TD.partyValid(p))) p.pop();
-      save.party2 = p; persist();
+      save[k] = p; persist();
     }
-    return save.party2;
+    return save[k];
   }
   function partyOk(st) {
     const P = effParty(st);
     if (!P.length) { alertBox('出撃できる仲間がいません。編成を見直してください'); return false; }
     const gone = P.filter(id => lockedIn(st, id));
-    if (gone.length) { alertBox(`${gone.map(id => TD.CHARS[id].name).join('・')}は主人公のもとを去ったため、出撃できません。「編成する」から外してください`); return false; }
+    if (gone.length) { alertBox(`${gone.map(id => TD.CHARS[id].name).join('・')}は、このステージでは出撃できません。「編成する」から外してください`); return false; }
     if ((st && st.lock >= 5) || TD.partyValid(P)) return true;
     alertBox(`副官以外の★の合計が${TD.partyStars(P)}で、上限${TD.ADJUTANT.starCap}を超えています。編成を見直してください`);
     return false;
@@ -520,13 +589,14 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
     const rin = save.chars[TD.ANCIENT.hero];
     save.owned.push(id);
     save.chars[id] = { lv: Math.max(1, Math.min(TD.maxLv(4), rin ? rin.lv : 1)), lb: 4 };
-    if (save.party2 && save.party2.length && save.party2.length < 6) save.party2.push(id);   // 第二部用の編成に空きがあれば加える
+    if (TD.CHARS[id].gaiden) save.party3 = [id, ...(save.party3 || [])].slice(0, 6);   // 外伝のルミナは、外伝用の編成の先頭（副官）に入る
+    else if (save.party2 && save.party2.length && save.party2.length < 6) save.party2.push(id);   // 第二部用の編成に空きがあれば加える
     persist(); renderHome();
     if (!reveal) { next && next(); return; }
     const d = TD.CHARS[id];
     const body = modal(`<div class="ancient-reveal"><div class="ar-art">${TD.fullArtHTML(id)}</div><div class="ar-stars">${'★'.repeat(d.rarity)}</div>` +
       `<div class="ar-name"><small>${esc(d.title)}</small>${esc(d.name)}</div><p>「${esc(d.lines.deploy)}」</p>` +
-      `<div class="ar-lb">${esc(d.name)}が仲間になりました。第二部では、去った英雄の代わりに出撃メンバーへ自動で加わります</div>` +
+      `<div class="ar-lb">${esc(d.name)}が仲間になりました。${d.gaiden ? '外伝の出撃メンバーに加わります（外伝をクリアすると、第一部やイベントでも使えます）' : '第二部用の編成に空きがあれば、自動で加わります'}</div>` +
       `<div class="btn-row"><button class="btn primary">閉じる</button></div></div>`, 'locked');
     body.querySelector('button').onclick = () => { closeModal(); next && next(); };
   }
@@ -625,7 +695,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
     save.stones += stones;
     save.crystals += exp;
     persist();
-    const idx = TD.STAGES.indexOf(st), next = idx >= 0 ? TD.STAGES[idx + 1] : null;
+    const next = nextStage(st);
     const body = modal(
       `<div class="result ${r.win ? 'win' : 'lose'}">` +
       `<div class="res-title">${r.win ? 'VICTORY' : 'DEFEAT'}</div>` +
@@ -663,10 +733,10 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
 
   // ---------- 編成・育成 ----------
   // 第二部（英雄が去った後）のステージの出撃画面から開いた時は、第二部用の編成（save.party2）を編集する（partyCtx は先頭で宣言）
-  const PT = () => partyCtx ? save.party2 : save.party;
-  const setPT = v => { if (partyCtx) save.party2 = v; else save.party = v; };
+  const PT = () => save[partyKey(partyCtx)];
+  const setPT = v => { save[partyKey(partyCtx)] = v; };
   const validCtx = next => (partyCtx && partyCtx.lock >= 5 && next.length > 0) || TD.partyValid(next);
-  function openParty(st) { partyCtx = st && st.lock ? st : null; if (partyCtx) effParty(st); show('screen-party'); }
+  function openParty(st) { partyCtx = st && (st.lock || st.gaiden) ? st : null; if (partyCtx) effParty(st); show('screen-party'); }
   let partySel = null, listIds = [];
   const filter = { rarity: 'all', element: 'all', role: 'all' };
   const sheetOpen = () => $('#char-sheet').classList.contains('show');
@@ -713,9 +783,9 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
       slots.appendChild(el);
     }
     const stars = TD.partyStars(PT()), cap = partyCtx && partyCtx.lock >= 5 ? Infinity : TD.ADJUTANT.starCap;
-    $('#screen-party .sub-title').textContent = partyCtx ? `第二部の編成（${partyCtx.id}）` : '編成・育成';
+    $('#screen-party .sub-title').textContent = partyCtx ? `${partyCtx.gaiden ? '外伝' : '第二部'}の編成（${partyCtx.id}）` : '編成・育成';
     const fxText = TD.partyEffectsText(PT());
-    $('#party-stars').innerHTML = (partyCtx ? '<span class="ps-p2">第二部用の編成です。主人公のもとを去った英雄は表示されません</span>' : '') + (cap === Infinity ? '' : `副官以外の★ <b>${stars}</b> / ${cap}`) + (fxText ? `<span class="ps-fx">ユニークスキル：${fxText}</span>` : '') + (stars > cap ? '<em>上限を超えています。誰かを外すまで出撃できません</em>' : '');
+    $('#party-stars').innerHTML = (partyCtx ? `<span class="ps-p2">${partyCtx.gaiden ? '外伝用の編成です。このステージで出撃できないキャラは表示されません' : '第二部用の編成です。主人公のもとを去った英雄は表示されません'}</span>` : '') + (cap === Infinity ? '' : `副官以外の★ <b>${stars}</b> / ${cap}`) + (fxText ? `<span class="ps-fx">ユニークスキル：${fxText}</span>` : '') + (stars > cap ? '<em>上限を超えています。誰かを外すまで出撃できません</em>' : '');
     $('#party-stars').classList.toggle('over', stars > cap);
     renderFilter();
     const roster = $('#roster'), scroller = $('.roster-scroll'), keepTop = scroller.scrollTop;
@@ -857,19 +927,21 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
   }
 
   // ---------- エンドロール（第二部 完） ----------
-  function endRoll(next) {
+  function endRoll(next, kind) {
+    const gaidenEnd = kind === 'lumina';
     const group = (title, ids) => `<div class="er-sec">${title}</div><div class="er-faces">${ids.map(id => `<span class="er-face">${TD.portraitHTML(id)}<small>${esc(TD.CHARS[id].name)}</small></span>`).join('')}</div>`;
     const ids = r => Object.keys(TD.CHARS).filter(id => TD.CHARS[id].rarity === r);
     const el = document.createElement('div');
     el.id = 'endroll';
     el.innerHTML = `<div class="er-scroll">` +
-      `<div class="er-title">結界の守り手<small>第二部</small></div>` +
+      `<div class="er-title">結界の守り手<small>${gaidenEnd ? '第二部 外伝 ルミナの物語' : '第二部'}</small></div>` +
+      (gaidenEnd ? group('神', ['lumina_god']) : '') +
       group('王と六柱', ['rin', ...ids(6).filter(id => TD.CHARS[id].dark)]) +
       group('七つの星', ids(5)) + group('英雄たち', ids(4)) + group('王都の仲間たち', ids(3)) +
       `<div class="er-sec">そして</div><div class="er-god"><img src="${TD.CUSTOM_ART.lumina_god.src}" alt=""><small>生命の循環の神 ルミナ</small></div>` +
       `<div class="er-sec">召喚士</div><div class="er-me">${esc(save.playerName || '召喚士')}</div>` +
       `<div class="er-thanks">Thank you for playing</div></div>` +
-      `<div class="er-last"><div class="er-rin">${TD.fullArtHTML('rin')}</div><p>「お帰りなさいませ、我が主」</p><div class="er-end">―― 完 ――</div></div>` +
+      `<div class="er-last"><div class="er-rin">${TD.fullArtHTML('rin')}</div><p>${gaidenEnd ? '「……千年でも、また待ちます。我が主」' : '「お帰りなさいませ、我が主」'}</p><div class="er-end">―― 完 ――</div></div>` +
       `<button class="er-skip">スキップ ›</button>`;
     document.body.appendChild(el);
     let done = false;
@@ -914,7 +986,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
       save.stones += stones; save.crystals += exp;
       persist();
     }
-    const idx = TD.STAGES.indexOf(st), next = r.win && idx >= 0 ? TD.STAGES[idx + 1] : null;
+    const next = r.win ? nextStage(st) : null;
     const body = modal(
       `<div class="result ${r.win ? 'win' : 'lose'}">` +
       `<div class="res-title">${r.win ? '制圧' : '撤退'}</div>` +
