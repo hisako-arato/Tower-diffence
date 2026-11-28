@@ -20,13 +20,14 @@ TD.elemMult = function (atk, def) {
 };
 
 // 攻撃間隔（秒）は職業ごとに固定
-TD.ROLE_INTERVAL = { sword: 0.9, archer: 1.0, mage: 1.9, shield: 1.4, priest: 1.6 };
+TD.ROLE_INTERVAL = { sword: 0.9, archer: 1.0, mage: 1.9, shield: 1.4, priest: 1.6, god: 2.4 };
 TD.ROLES = {
   sword:  { name: '剣士',   glyph: '剣', melee: true,  desc: '道に配置。敵を足止めして斬る。1マス後ろからも攻撃が届く' },
   shield: { name: '盾騎士', glyph: '盾', melee: true,  desc: '道に配置。多くの敵を食い止める' },
   archer: { name: '弓兵',   glyph: '弓', melee: false, desc: '草地に配置。長射程の単体攻撃' },
   mage:   { name: '魔導士', glyph: '魔', melee: false, desc: '草地に配置。範囲魔法攻撃' },
   priest: { name: '僧侶',   glyph: '癒', melee: false, desc: '草地に配置。味方を回復' },
+  god:    { name: '神',     glyph: '神', melee: false, anywhere: true, desc: '道にも草地にも配置できる。敵は足止めしない' },
 };
 
 // range はタイル単位。interval は攻撃間隔（秒）。
@@ -296,6 +297,16 @@ TD.CHARS = {
              desc: '味方全員のHPを最大HPの35%回復し、回復した量の合計と同じダメージを射程内の敵すべてに与える' },
     lines: { deploy: '……天秤は、まだ傾いていません', skill: '量りましょう。救いと、罰の重さを' },
     revPower: { type: 'scale', name: '天秤の傾き', icon: '⚖', cost: 15, cd: 28, ratio: 0.2, desc: '場の魔物すべてのHPを全回復し、英雄たち全員に最大HPの20%のダメージ' },
+  },
+  // ---------- 外伝で仲間になる神（★6・召喚には出ない。主ルートの第二部ステージでは敵なので使えない） ----------
+  lumina_god: {
+    name: 'ルミナ', title: '生命の循環の神', rarity: 6, gaiden: true, element: 'light', role: 'god',
+    cost: 24, hp: 3000, atk: 200, def: 100, interval: 2.4, range: 3, redeploy: 40,
+    profile: '生と死の循環をつかさどる神。千年前に王を封じ、記憶を失った王のそばに、小さな精霊として居続けた。',
+    unique: { name: '神の雷鎚', type: 'godThunder', mult: 0.7, desc: '通常攻撃が雷に変わり、フィールド全体を包み込む（すべての敵に攻撃力70%）' },
+    skill: { name: '神の使徒', type: 'apostles', sp: 30, count: 4, dur: 20, hpRatio: 0.6, atkRatio: 0.8,
+             desc: '先頭の敵の前の道に「神の使徒」を4体召喚する。使徒は敵を足止めして戦い、20秒で消える' },
+    lines: { deploy: 'わたしが、皆さんを守ります', skill: '来たれ、神の使徒たち――' },
   },
   ciel: {
     name: 'シエル', title: '王城の星詠みメイド', rarity: 4, kind: 'tech', eventOnly: true, element: 'light', role: 'mage',

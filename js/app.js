@@ -489,7 +489,8 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
   };
 
   // 第二部 第3章以降：主人公のもとを去った英雄は出撃できない（stage.lock 以下の★。keep に名前があれば残る）
-  const lockedIn = (st, id) => !!(st && st.lock && TD.CHARS[id].rarity <= st.lock && !(st.keep || []).includes(id));
+  const lockedIn = (st, id) => !!(st && ((st.lock && TD.CHARS[id].rarity <= st.lock && !(st.keep || []).includes(id))
+    || (TD.CHARS[id].gaiden && st.part === 2 && !st.gaiden)));   // 外伝の神ルミナは、主ルートの第二部では敵なので使えない
   // 英雄が去るステージでは第二部用の編成を使う。はじめて使う時は、闇の配下とリン、残っている英雄から作る
   function effParty(st) {
     if (!st || !st.lock) return save.party;
@@ -797,7 +798,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
       (base.profile ? `<div class="cd-profile">${base.profile}</div>` : '') +
       `<div class="cd-role">${r.desc}</div>` +
       `<div class="cd-stats"><span>HP<b>${d.hp}${up('hp')}</b></span><span>${base.role === 'priest' ? '回復' : '攻撃'}<b>${dps(d.atk)}${next ? `<em>→${dps(next.atk)}</em>` : ''}</b></span><span>防御<b>${d.def}${up('def')}</b></span>` +
-      `<span>コスト<b>${PT()[0] === id ? `${Math.max(1, d.cost - TD.ADJUTANT.costDown)}<small>(${d.cost}-${TD.ADJUTANT.costDown})</small>` : d.cost}</b></span><span>射程<b>${pv && pv.type === 'range' ? `${+(d.range * pv.mult).toFixed(1)}<small>(${d.range}×${pv.mult})</small>` : d.range}</b></span>` +
+      `<span>コスト<b>${PT()[0] === id ? `${Math.max(1, d.cost - TD.ADJUTANT.costDown)}<small>(${d.cost}-${TD.ADJUTANT.costDown})</small>` : d.cost}</b></span><span>射程<b>${d.unique && d.unique.type === 'godThunder' ? '全体' : pv && pv.type === 'range' ? `${+(d.range * pv.mult).toFixed(1)}<small>(${d.range}×${pv.mult})</small>` : d.range}</b></span>` +
       (d.splash ? `<span>範囲<b>${pv && pv.type === 'splash' ? `${+(d.splash * pv.mult).toFixed(2)}マス<small>(${d.splash}×${pv.mult})</small>` : d.splash + 'マス'}</b></span>` : '') +
       (r.melee ? `<span>ブロック<b>${(b => b ? `${d.block + b}<small>(${d.block}+${b})</small>` : d.block)(TD.blockBonus(d, PT()))}</b></span>` : '') +
       `<span class="${r.melee || d.splash ? 'wide' : 'wide2'}">再配置<b>${Math.round(TD.redeployTime(d))}秒<small>（撤退時 ${TD.RETREAT.minCooldown}〜${Math.round(TD.redeployTime(d))}秒）</small></b></span></div>` +
@@ -863,7 +864,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
     el.id = 'endroll';
     el.innerHTML = `<div class="er-scroll">` +
       `<div class="er-title">結界の守り手<small>第二部</small></div>` +
-      group('王と六柱', ['rin', ...ids(6).filter(id => id !== 'rin')]) +
+      group('王と六柱', ['rin', ...ids(6).filter(id => TD.CHARS[id].dark)]) +
       group('七つの星', ids(5)) + group('英雄たち', ids(4)) + group('王都の仲間たち', ids(3)) +
       `<div class="er-sec">そして</div><div class="er-god"><img src="${TD.CUSTOM_ART.lumina_god.src}" alt=""><small>生命の循環の神 ルミナ</small></div>` +
       `<div class="er-sec">召喚士</div><div class="er-me">${esc(save.playerName || '召喚士')}</div>` +

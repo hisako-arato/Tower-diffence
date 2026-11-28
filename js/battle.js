@@ -304,7 +304,7 @@ window.TD = window.TD || {};
           return;
         }
       }
-      if (unit) this.showMenu(unit);
+      if (unit && !unit.temp) this.showMenu(unit);
       else this.hideMenu();
     }
 
@@ -314,6 +314,7 @@ window.TD = window.TD || {};
       if (this.burnTiles.some(b => b.cx === cx && b.cy === cy)) return false;   // 燃えているマス
       if (this.mana < card.def.cost) return false;
       const ch = this.grid[cy][cx];
+      if (TD.ROLES[card.def.role].anywhere) return ch === '#' || ch === 'a' || ch === 'b' || ch === '.';   // 神：どこにでも置ける
       return TD.ROLES[card.def.role].melee ? (ch === '#' || ch === 'a' || ch === 'b') : ch === '.';
     }
 
@@ -337,7 +338,15 @@ window.TD = window.TD || {};
       this.refreshCards(true);
     }
 
+    // 神の使徒が消える（カードの待ち時間などは関係ない）
+    removeTemp(u) {
+      this.units = this.units.filter(x => x !== u);
+      for (const e of u.blocking) e.blockedBy = null;
+      u.blocking = []; u.removed = true;
+      this.fx.push({ type: 'ring', x: u.x, y: u.y, r0: 6, r1: 24, t: 0, dur: 0.4, color: '#fff3b0' });
+    }
     removeUnit(u, retreat) {
+      if (u.temp) { this.removeTemp(u); return; }
       this.units = this.units.filter(x => x !== u);
       for (const e of u.blocking) e.blockedBy = null;
       u.blocking = [];
@@ -570,6 +579,19 @@ window.TD = window.TD || {};
         case 'meteor':   // 一定時間、フィールドにランダムに隕石を降らせる
           this.showers.push({ src: u, s, t: 0, next: 0.2, burst: star5 ? { src: u, total: 0, n: 0 } : null });
           break;
+        case 'apostles': {   // ルミナ：先頭の敵の前の道に、神の使徒を召喚する（足止めして戦い、しばらくで消える）
+          const spots = this.apostleSpots(s.count);
+          const ad = { name: '神の使徒', element: 'light', role: 'shield', rarity: 0, hp: Math.round(u.maxHp * s.hpRatio), atk: Math.round(this.atkOf(u) * s.atkRatio),
+            def: d.def, interval: 1.4, range: 1.3, block: 1, cost: 0, lines: {} };
+          for (const [cx, cy] of spots) {
+            const a = { id: ++this.uid, card: { id: 'apostle', def: ad, temp: true }, def: ad, cx, cy, x: cx * T + T / 2, y: cy * T + T / 2,
+              hp: ad.hp, maxHp: ad.hp, sp: 0, cd: 0.3, blocking: [], buff: null, buffT: 0, melee: true, flash: 0, angle: -Math.PI / 2, temp: true, ttl: s.dur };
+            this.units.push(a);
+            this.fx.push({ type: 'ring', x: a.x, y: a.y, r0: 30, r1: 6, t: 0, dur: 0.5, color: '#fff3b0', width: 5 });
+          }
+          if (!spots.length) this.toast('使徒を呼べる道がありません');
+          break;
+        }
         case 'argosBeam':   // アルゴス：千の目が、射程に関係なくフィールドの敵すべてを撃つ
           for (const e of alive) this.shots.push({ x: u.x, y: u.y - 10, target: e, power: this.atkOf(u) * s.mult, src: u, speed: 760, color: '#fff3b0', kind: 'archer' });
           this.fx.push({ type: 'ring', x: u.x, y: u.y, r0: 6, r1: 40, t: 0, dur: 0.6, color: '#fff3b0', width: 6 });
@@ -665,6 +687,25 @@ window.TD = window.TD || {};
       c.classList.add('show');
       clearTimeout(this._cutinT);
       this._cutinT = setTimeout(() => c.classList.remove('show'), star5 ? 1500 : 1300);
+    }
+
+    // 神の使徒を置く道のマス：拠点に一番近い敵の少し先から、拠点へ向かって空いているマスを選ぶ
+    apostleSpots(n) {
+      const road = (cx, cy) => { const ch = (this.grid[cy] || [])[cx]; return ch === '#' || ch === 'a' || ch === 'b'; };
+      const free = (cx, cy) => road(cx, cy) && !this.units.some(u => u.cx === cx && u.cy === cy) && !out.some(([x, y]) => x === cx && y === cy);
+      const out = [];
+      const front = this.enemies.filter(e => !e.dead && !e.def.flying).sort((a, b) => (b.idx - a.idx))[0];
+      if (front) {
+        for (let i = front.idx + 1; i < front.route.length && out.length < n; i++) {
+          const p = front.route[i], cx = Math.floor(p.x / T), cy = Math.floor(p.y / T);
+          if (free(cx, cy)) out.push([cx, cy]);
+        }
+      }
+      // 足りなければ（敵がいない・道が埋まっている）、拠点の近くの道から
+      for (const [gx, gy] of this.goals) for (let r = 0; r < 6 && out.length < n; r++)
+        for (let dy = -r; dy <= r && out.length < n; dy++) for (let dx = -r; dx <= r && out.length < n; dx++)
+          if (Math.max(Math.abs(dx), Math.abs(dy)) === r && free(gx + dx, gy + dy)) out.push([gx + dx, gy + dy]);
+      return out.slice(0, n);
     }
 
     // 射程内で最もゴールに近い敵
@@ -1069,6 +1110,7 @@ window.TD = window.TD || {};
     updateUnits(dt) {
       for (const u of [...this.units]) {
         if (u.removed) continue;
+        if (u.temp && (u.ttl -= dt) <= 0) { this.removeTemp(u); continue; }
         u.flash = Math.max(0, u.flash - dt);
         u.blocking = u.blocking.filter(e => !e.dead && e.blockedBy === u);
         if (u.poisonT > 0) {
@@ -1106,6 +1148,16 @@ window.TD = window.TD || {};
           continue;
         }
 
+        // ルミナ「神の雷鎚」：通常攻撃が雷になり、フィールドのすべての敵を打つ
+        if (d.unique && d.unique.type === 'godThunder') {
+          const all = this.enemies.filter(e => !e.dead);
+          if (all.length) {
+            u.cd = d.interval;
+            for (const e of all) { this.hit(u, e, this.atkOf(u) * d.unique.mult); this.fx.push({ type: 'bolt', x: e.x, y: e.y, t: 0, dur: 0.35, seed: Math.random() * 10 }); }
+            this.fx.push({ type: 'flash', t: 0, dur: 0.25, color: 'rgba(255,250,200,' });
+          }
+          continue;
+        }
         let target = null;
         if (u.melee && u.blocking.length) target = u.blocking[0];
         if (!target) {
@@ -1481,6 +1533,17 @@ window.TD = window.TD || {};
 
     drawUnit(g, u) {
       const el = TD.ELEMENTS[u.def.element], t = performance.now() / 1000;
+      if (u.temp) {   // 神の使徒：白い翼と金の光輪
+        const fl = Math.sin(t * 6) * 0.3;
+        g.fillStyle = u.flash > 0 ? '#ffb0b0' : 'rgba(255,255,250,.95)';
+        for (const sd of [-1, 1]) { g.save(); g.translate(u.x + sd * 8, u.y - 2); g.rotate(sd * (0.5 + fl)); g.beginPath(); g.ellipse(sd * 9, 0, 12, 5, 0, 0, Math.PI * 2); g.fill(); g.restore(); }
+        g.fillStyle = '#ffe9a0'; g.strokeStyle = '#7a5a10'; g.lineWidth = 1.5;
+        g.beginPath(); g.arc(u.x, u.y, 11, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.beginPath(); g.ellipse(u.x, u.y - 15, 7, 2.5, 0, 0, Math.PI * 2); g.stroke();
+        g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(u.x - 13, u.y + 14, 26, 4);
+        g.fillStyle = '#fff3b0'; g.fillRect(u.x - 12, u.y + 15, 24 * Math.max(0, u.hp / u.maxHp), 2);
+        return;
+      }
       g.fillStyle = 'rgba(0,0,0,.3)';
       g.beginPath(); g.ellipse(u.x, u.y + 13, 13, 4, 0, 0, Math.PI * 2); g.fill();
       if (u.buff) {
@@ -1887,6 +1950,12 @@ window.TD = window.TD || {};
           const grd = g.createRadialGradient(f.x, f.y, 1, f.x, f.y, 30);
           grd.addColorStop(0, `rgba(255,255,255,${1 - p})`); grd.addColorStop(1, 'rgba(255,200,100,0)');
           g.fillStyle = grd; g.beginPath(); g.arc(f.x, f.y, 30, 0, Math.PI * 2); g.fill(); break;
+        }
+        case 'bolt': {   // 神の雷鎚：空から落ちる稲妻
+          g.strokeStyle = `rgba(255,250,200,${1 - p})`; g.lineWidth = 2.5; g.shadowColor = '#fff3b0'; g.shadowBlur = 10;
+          g.beginPath(); let bx = f.x, by = f.y - 120; g.moveTo(bx, by);
+          for (let i = 1; i <= 6; i++) { by += 20; bx = f.x + (i < 6 ? Math.sin(f.seed + i * 2.3) * 9 : 0); g.lineTo(bx, by); }
+          g.stroke(); g.shadowBlur = 0; break;
         }
         case 'beam':
           g.strokeStyle = f.color; g.globalAlpha = 1 - p; g.lineWidth = 3;
