@@ -143,7 +143,7 @@ window.TD = window.TD || {};
       this.mana -= c.cost;
       this.spawn('g_' + c.id, this.spawnIdx);
       this.totalEnemies++;
-      c.unit = this.enemies[this.enemies.length - 1]; c.sp = 0;
+      c.unit = this.enemies[this.enemies.length - 1]; c.sp = 0; c.everOut = true;
       this.pop(c.unit.x, c.unit.y - 30, TD.CHARS[c.id].lines.deploy, '#fff', { size: 11, dur: 1.8, bubble: true });
       this.fx.push({ type: 'ring', x: c.unit.x, y: c.unit.y, r0: 6, r1: 40, t: 0, dur: 0.6, color: '#c070ff', width: 6 });
       this.refreshCards(true);
@@ -258,7 +258,8 @@ window.TD = window.TD || {};
       if (this.over) return;
       this.over = true;
       const k = this.timeLeft / this.rev.time, stars = !win ? 0 : k >= 0.4 ? 3 : k >= 0.15 ? 2 : 1;   // 早く落とすほど★が増える
-      setTimeout(() => this.onEnd({ win, stars, reverse: true, broke: this.maxLives - this.lives, goal: this.maxLives, timeLeft: Math.max(0, this.timeLeft), summoned: this.totalEnemies, slain: this.killed }), 900);
+      const deployed = (this.gcards || []).filter(c => c.everOut).map(c => c.id);   // 出陣した将
+      setTimeout(() => this.onEnd({ win, stars, deployed, reverse: true, broke: this.maxLives - this.lives, goal: this.maxLives, timeLeft: Math.max(0, this.timeLeft), summoned: this.totalEnemies, slain: this.killed }), 900);
     }
 
     refreshCards(force) {

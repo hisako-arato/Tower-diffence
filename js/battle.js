@@ -1466,7 +1466,8 @@ window.TD = window.TD || {};
       this.selected = null;
       this.hideMenu();
       const stars = !win ? 0 : this.lives === this.maxLives ? 3 : this.lives >= this.maxLives / 2 ? 2 : 1;
-      setTimeout(() => this.onEnd({ win, stars, lives: this.lives, maxLives: this.maxLives, killed: this.killed, total: this.totalEnemies, skills: this.skillCount || 0 }), 900);
+      const deployed = this.cards.filter(c => c.deployedOnce).map(c => c.id);   // 戦闘に出た（一度でも配置した）キャラ
+      setTimeout(() => this.onEnd({ win, stars, lives: this.lives, maxLives: this.maxLives, killed: this.killed, total: this.totalEnemies, skills: this.skillCount || 0, deployed }), 900);
     }
 
     // ---------- UI更新 ----------

@@ -1017,3 +1017,12 @@ button.currency { color: inherit; font-family: inherit; cursor: pointer; }
 .route-title { margin: 14px 4px 6px; font-size: 12px; font-weight: 900; letter-spacing: .1em; color: #d8b8ff; border-left: 3px solid #c070ff; padding-left: 8px; }
 .route-title.gaiden { color: #b8e4ff; border-color: #8fd0ff; }
 .q-card.fork { border-color: #ffd86a; box-shadow: 0 0 12px rgba(255,216,106,.45); }
+/* 戦闘に出たキャラの経験値 */
+.res-bexp { margin-top: 10px; }
+.res-bexp .rb-title { font-size: 11px; color: var(--muted); text-align: center; margin-bottom: 6px; }
+.res-bexp .rb-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 8px; }
+.res-bexp .rb-item { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: #cfc6e8; }
+.res-bexp .rb-item .pt { width: 34px; height: 34px; }
+.res-bexp .rb-item .pt i { display: none; }
+.res-bexp .rb-item.up small { color: #7dffa0; font-weight: 900; }
+.res-bexp .rb-item b { font-size: 11px; }

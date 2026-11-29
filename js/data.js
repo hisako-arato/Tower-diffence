@@ -470,6 +470,8 @@ TD.GACHA = {
 };
 // ステージ報酬の経験の書（勝利時）
 TD.stageExp = st => st.exp || Math.round(300 * st.hpScale);
+// 戦闘に出たキャラ（一度でも配置したキャラ）は、経験の書とは別に、それぞれ直接経験値を得る（ステージの経験の書の半分。負けた時は経験の書と同じく2割）
+TD.BATTLE_EXP_RATIO = 0.5;
 
 // speed はタイル/秒
 TD.ENEMIES = {

@@ -545,6 +545,23 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
     };
   }
 
+  // 戦闘に出たキャラに直接経験値を入れる（レベル上限を超えた分は捨てる）。上がったレベルを返す
+  function gainBattleExp(ids, amount) {
+    const out = [];
+    for (const id of [...new Set(ids || [])]) {
+      const c = save.chars[id]; if (!c || amount <= 0) continue;
+      const max = TD.maxLv(c.lb), from = c.lv;
+      if (c.lv >= max) { out.push({ id, from, to: c.lv, max: true }); continue; }
+      c.xp = (c.xp || 0) + amount;
+      while (c.lv < max && c.xp >= TD.GROWTH.expCost(c.lv)) { c.xp -= TD.GROWTH.expCost(c.lv); c.lv++; }
+      if (c.lv >= max) c.xp = 0;
+      out.push({ id, from, to: c.lv, max: c.lv >= max });
+    }
+    return out;
+  }
+  const battleExpHTML = (list, amount) => list.length ? `<div class="res-bexp"><div class="rb-title">出撃したキャラ 経験値 +${amount}</div><div class="rb-list">${list.map(x =>
+    `<span class="rb-item${x.to > x.from ? ' up' : ''}">${TD.portraitHTML(x.id)}<small>${x.to > x.from ? `Lv${x.from}→<b>${x.to}</b>` : x.max ? 'Lv上限' : 'Lv' + x.to}</small></span>`).join('')}</div></div>` : '';
+
   // ---------- バトル ----------
   const bEls = {
     canvas: $('#battle-canvas'), cards: $('#deploy-cards'), manaFill: $('#mana-fill'), manaText: $('#mana-text'),
@@ -700,6 +717,8 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
     if (stones && stoneFx) { const add = Math.round(stones * stoneFx); stones += add; notes.push(`ユニークスキル +${add}`); }
     save.stones += stones;
     save.crystals += exp;
+    const bAmount = Math.round(TD.stageExp(st) * TD.BATTLE_EXP_RATIO * (r.win ? 1 : 0.2));
+    const bGain = gainBattleExp(r.deployed, bAmount);
     persist();
     const next = nextStage(st);
     const body = modal(
@@ -713,7 +732,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
       (evPts ? `<div><i class="star"></i> ${esc(TD.eventOf(st).currency)} +${evPts}</div>` : '') +
       (ancientGot && ancientGot.n ? `<div class="res-ancient"><i class="ancient-frag"></i> 古代の英雄の欠片 +${ancientGot.n}<small>（${Math.min(save.ancient.frags, TD.ANCIENT.need[4])}/${TD.ANCIENT.need[4]}）</small>${ancientGot.note ? `<b>${ancientGot.note}</b>` : ''}</div>` : '') +
       (stones ? `<div><i class="gem"></i> 魔晶石 +${stones}</div><small>${notes.join(' / ')}</small>` : '') +
-      `</div></div>` +
+      `</div>` + battleExpHTML(bGain, bAmount) + `</div>` +
       `<div class="btn-col">` +
       (r.win && next ? `<button class="btn primary" data-act="next">次のステージへ</button>` : '') +
       (!r.win ? `<button class="btn primary" data-act="party">育成する</button>` : '') +
@@ -992,6 +1011,9 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
       save.stones += stones; save.crystals += exp;
       persist();
     }
+    const bAmount = inStory ? Math.round(TD.stageExp(st) * TD.BATTLE_EXP_RATIO * (r.win ? 1 : 0.2)) : 0;
+    const bGain = inStory ? gainBattleExp(r.deployed, bAmount) : [];
+    if (bGain.length) persist();
     const next = r.win ? nextStage(st) : null;
     const body = modal(
       `<div class="result ${r.win ? 'win' : 'lose'}">` +
@@ -1001,6 +1023,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
       `<div class="res-stats">拠点への突破 ${r.broke}/${r.goal}・召喚 ${r.summoned}体（討たれた ${r.slain}体）${r.win ? `・残り${Math.ceil(r.timeLeft)}秒` : ''}</div>` +
       (r.win && inStory ? `<div class="res-cond"><div class="ok">★ 拠点を制圧</div><div class="${r.stars >= 2 ? 'ok' : ''}">★ 制限時間を15%以上残す</div><div class="${r.stars >= 3 ? 'ok' : ''}">★ 制限時間を40%以上残す</div></div>` : '') +
       (inStory ? `<div class="res-reward"><div><i class="expbook"></i> 経験の書 +${exp}</div>${stones ? `<div><i class="gem"></i> 魔晶石 +${stones}</div><small>${notes.join(' / ')}</small>` : ''}</div>` : '') +
+      battleExpHTML(bGain, bAmount) +
       `</div><div class="btn-col">` +
       (next ? `<button class="btn primary" data-act="next">次のステージへ</button>` : '') +
       `<button class="btn ${next ? 'ghost' : 'primary'}" data-act="retry">もう一度</button><button class="btn ghost" data-act="stages">${inStory ? 'ステージ選択へ' : 'クエストへ'}</button></div>`, 'locked');
