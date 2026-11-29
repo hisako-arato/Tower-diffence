@@ -504,6 +504,9 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
 
   function openBrief(st) {
     if (st.type === 'reverse') { openReverseBrief(st); return; }
+    // 仲間が加わる前のストーリー（外3-1のルミナ、Ⅱ3-5のオルドラなど）は、出撃画面より先に流す。加わってから編成できるように
+    const joinPre = storyFor(st, 'pre');
+    if (joinPre && TD.STORY[joinPre].join && !save.story[joinPre]) { playStory(joinPre, () => openBrief(st)); return; }
     const types = [...new Set(st.waves.map(w => w.e))];
     const enemies = types.map(t => {
       const e = TD.ENEMIES[t];
@@ -589,7 +592,10 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
     const rin = save.chars[TD.ANCIENT.hero];
     save.owned.push(id);
     save.chars[id] = { lv: Math.max(1, Math.min(TD.maxLv(4), rin ? rin.lv : 1)), lb: 4 };
-    if (TD.CHARS[id].gaiden) save.party3 = [id, ...(save.party3 || [])].slice(0, 6);   // 外伝のルミナは、外伝用の編成の先頭（副官）に入る
+    if (TD.CHARS[id].gaiden) {   // 外伝のルミナは、外伝用の編成の先頭（副官）に入る（編成がまだなければ、残りは使える英雄で埋める）
+      effParty(TD.STAGES.find(s => s.gaiden));
+      save.party3 = [id, ...save.party3.filter(x => x !== id)].slice(0, 6);
+    }
     else if (save.party2 && save.party2.length && save.party2.length < 6) save.party2.push(id);   // 第二部用の編成に空きがあれば加える
     persist(); renderHome();
     if (!reveal) { next && next(); return; }
