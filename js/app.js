@@ -420,16 +420,17 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
     } else if (node.v === 'chapters') {
       const chs = chapters();
       const cur = chs.find(ch => { const i = chapterInfo(ch); return i.open && i.cleared < i.sts.length; });
-      let part = 0, fork = false, gaiden = false;
+      let part = 0, fork = false, king = false, gaiden = false;
       for (const ch of chs) {
         const i = chapterInfo(ch), p = i.sts[0].part || 1;
-        if (p !== part) { part = p; list.insertAdjacentHTML('beforeend', `<div class="part-title">${p === 2 ? '第二部' : '第一部'}</div>`); }
         // 分かれ道：まだ選んでいなければ、ここで選べる
         if (i.sts[0].route && !fork) {
           fork = true;
           if (!save.route && save.cleared['Ⅱ2-5'] > 0) add(qcard('fork', '物語の分かれ道', '第3章から、二つの物語に分かれます', '選択', () => chooseRoute(() => renderStages())));
-          list.insertAdjacentHTML('beforeend', `<div class="route-title">主ルート　王の物語${save.route === 'king' ? '（選択中）' : ''}</div>`);
         }
+        if (!i.open) continue;   // まだ遊べない章は表示しない
+        if (p !== part) { part = p; list.insertAdjacentHTML('beforeend', `<div class="part-title">${p === 2 ? '第二部' : '第一部'}</div>`); }
+        if (i.sts[0].route === 'king' && !king) { king = true; list.insertAdjacentHTML('beforeend', `<div class="route-title">主ルート　王の物語${save.route === 'king' ? '（選択中）' : ''}</div>`); }
         if (i.sts[0].gaiden && !gaiden) { gaiden = true; list.insertAdjacentHTML('beforeend', `<div class="route-title gaiden">外伝　ルミナの物語${save.route === 'lumina' ? '（選択中）' : ''}</div>`); }
         const unread = i.open && i.sts.some(st => [storyFor(st, 'pre'), storyFor(st, 'post')].some(id => id && !save.story[id]) && (st === i.sts[0] || save.cleared[i.sts[i.sts.indexOf(st) - 1].id]));
         add(qcard('chapter', esc(ch.replace(/^第二部\s*/, '')), i.open ? `クリア ${i.cleared}/${i.sts.length}・★${i.stars}/${i.sts.length * 3}` : lockHint(i.sts[0]),
