@@ -1167,13 +1167,26 @@ window.TD = window.TD || {};
           continue;
         }
 
-        // ルミナ「神の雷鎚」：通常攻撃が雷になり、フィールドのすべての敵を打つ
+        // ルミナ「神の雷鎚」：通常攻撃が雷になり、フィールドのどこにいる敵でもランダムに4体まで打つ（リンの「王の剣圧」と同じ考え方）
+        //   4体以上：4体に100%ずつ／1体だけ：その1体に50%を4回（計200%）／2〜3体：それぞれに100%、余った雷は誰か1体に25%ずつ
         if (d.unique && d.unique.type === 'godThunder') {
-          const all = this.enemies.filter(e => !e.dead);
+          const gu = d.unique, all = this.enemies.filter(e => !e.dead);
           if (all.length) {
             u.cd = d.interval;
-            for (const e of all) { this.hit(u, e, this.atkOf(u) * d.unique.mult); this.fx.push({ type: 'bolt', x: e.x, y: e.y, t: 0, dur: 0.35, seed: Math.random() * 10 }); }
-            this.fx.push({ type: 'flash', t: 0, dur: 0.25, color: 'rgba(255,250,200,' });
+            const bolt = (e, i) => this.fx.push({ type: 'bolt', x: e.x + (i ? (Math.random() - 0.5) * 8 : 0), y: e.y, t: -0.06 * i, dur: 0.35, seed: Math.random() * 10 });
+            for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+            const tg = all.slice(0, gu.count);
+            if (tg.length === 1) {
+              for (let i = 0; i < gu.count && !tg[0].dead; i++) { this.hit(u, tg[0], this.atkOf(u) * gu.soloMult); bolt(tg[0], i); }
+            } else {
+              tg.forEach((e, i) => { this.hit(u, e, this.atkOf(u)); bolt(e, 0); });
+              for (let i = tg.length; i < gu.count; i++) {
+                const alive = tg.filter(e => !e.dead); if (!alive.length) break;
+                const e = alive[Math.floor(Math.random() * alive.length)];
+                this.hit(u, e, this.atkOf(u) * gu.leftoverMult); bolt(e, i - tg.length + 1);
+              }
+            }
+            this.fx.push({ type: 'flash', t: 0, dur: 0.2, color: 'rgba(255,250,200,' });
           }
           continue;
         }
