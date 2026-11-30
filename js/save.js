@@ -10,10 +10,10 @@ TD.Save = {
       stones: 0,          // 魔晶石（召喚に使う）
       crystals: 0,        // 経験の書（レベルアップに使う）
       cleared: {},        // { '1-1': 3 } ステージID → 最高★
-      party: ['lydia', 'noel', 'gald', 'mia', 'kai'],
-      owned: ['lydia', 'noel', 'gald', 'mia', 'kai'],
+      party: ['lydia', 'lux', 'gald', 'mia', 'kai'],
+      owned: ['lydia', 'lux', 'gald', 'mia', 'kai'],
       chars: {            // キャラごとの育成状態 { lv, lb(限界突破) }
-        lydia: { lv: 1, lb: 0 }, noel: { lv: 1, lb: 0 }, gald: { lv: 1, lb: 0 }, mia: { lv: 1, lb: 0 }, kai: { lv: 1, lb: 0 },
+        lydia: { lv: 1, lb: 0 }, lux: { lv: 1, lb: 0 }, gald: { lv: 1, lb: 0 }, mia: { lv: 1, lb: 0 }, kai: { lv: 1, lb: 0 },
       },
       totalPulls: 0,
       giftReceived: false,
