@@ -105,10 +105,10 @@ TD.CHARS = {
     lines: { deploy: 'さぁ、かかってきな！', skill: '燃え上がれ！烈火連撃！' },
   },
   rune: {
-    name: 'ルーン', title: '黒書の魔導士', rarity: 4, kind: 'power', element: 'dark', role: 'mage',
+    name: 'ルーン', title: '翠風の魔導士', rarity: 4, kind: 'power', element: 'wind', role: 'mage',
     cost: 14, hp: 980, atk: 139, def: 15, interval: 1.9, range: 2.8, splash: 0.9, redeploy: 30,
-    passive: { name: '深淵の知識', type: 'splash', mult: 1.5, desc: '魔法の範囲が1.5倍になる' },
-    lines: { deploy: '……この頁を読むのは、何年ぶりかしら', skill: '開け、深淵の頁' },
+    passive: { name: '風詠みの書', type: 'splash', mult: 2, desc: '魔法の範囲が2倍になる' },
+    lines: { deploy: '……この頁を読むのは、何年ぶりかしら', skill: '開け、翠風の頁' },
   },
   thomas: {
     name: 'トマス', title: '見習い騎士', rarity: 3, element: 'water', role: 'shield',

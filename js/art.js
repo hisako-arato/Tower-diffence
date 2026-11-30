@@ -30,7 +30,7 @@ TD.CUSTOM_ART = {
   rin:      { src: 'assets/chars/rin.webp',      ratio: 1.043, face: [0.475, 0.2, 0.17] },
   lydia:    { src: 'assets/chars/lydia.webp',    ratio: 1.000, face: [0.52, 0.14, 0.24] },
   soyo:     { src: 'assets/chars/soyo.webp',     ratio: 1.000, face: [0.44, 0.17, 0.26] },
-  hayate:   { src: 'assets/chars/hayate.webp',   ratio: 0.887, face: [0.58, 0.11, 0.22] },
+  rune:     { src: 'assets/chars/rune.webp',     ratio: 0.887, face: [0.58, 0.11, 0.22] },
   zephyr:   { src: 'assets/chars/zephyr.webp',   ratio: 1.190, face: [0.55, 0.23, 0.32] },
   viola:    { src: 'assets/chars/viola.webp',    ratio: 1.024, face: [0.46, 0.27, 0.34] },
   aster:    { src: 'assets/chars/aster.webp',    ratio: 0.790, face: [0.48, 0.47, 0.30] },

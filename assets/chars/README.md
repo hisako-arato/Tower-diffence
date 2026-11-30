@@ -31,7 +31,7 @@
 | karin.webp | カリン（★4 火・癒） | AI生成（背景除去：BiRefNet） |
 | lydia.webp | リディア（★5 光・剣） | AI生成（背景除去：BiRefNet） |
 | soyo.webp | ソヨ（★3 風・癒） | AI生成（背景除去：isnet-anime） |
-| hayate.webp | ハヤテ（★3 風・剣） | AI生成（背景除去：BiRefNet） |
+| rune.webp | ルーン（★4 風・魔導士。もとはハヤテに使っていた絵） | AI生成（背景除去：BiRefNet） |
 | zephyr.webp | ゼファー（★4 風・弓） | AI生成（背景除去：isnet-anime） |
 | viola.webp | ヴィオラ（★3 闇・魔） | AI生成（背景除去：BiRefNet） |
 | aster.webp | アステル（★4 光・盾） | AI生成（背景除去：BiRefNet） |
