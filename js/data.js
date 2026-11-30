@@ -48,11 +48,14 @@ TD.CHARS = {
              desc: '周囲の敵を4秒間凍結し、攻撃力200%のダメージ' },
     lines: { deploy: '……凍える覚悟はある？', skill: '咲き誇れ、氷の華――氷華結界' },
   },
-  fin: {
-    name: 'フィン', title: '森の狩人', rarity: 4, kind: 'power', element: 'wind', role: 'archer',
-    cost: 10, hp: 822, atk: 96, def: 15, interval: 1.0, range: 3.6, redeploy: 25,
-    passive: { name: '鷹の目', type: 'range', mult: 1.5, desc: '射程が1.5倍になる' },
-    lines: { deploy: '狙いは外さないよ', skill: '風よ、俺の矢に乗れ！疾風連射！' },
+  noel: {
+    name: 'ノエル', title: '星屑の聖女', rarity: 4, kind: 'tech', element: 'light', role: 'priest',
+    cost: 9, hp: 760, atk: 86, def: 14, interval: 1.6, range: 2.8, redeploy: 22,
+    profile: '森の奥の星見の祠で祈りを捧げる聖女。その祈りは星屑となって、傷ついた者たちに降りそそぐ。',
+    unique: { name: '星屑の癒やし', type: 'areaHeal', radius: 1.5, ratio: 0.5,
+              desc: '回復が範囲に広がる。回復した味方の周り1.5マスにいる味方も、回復量の50%回復する' },
+    skill: { name: '星降る祈り', type: 'healAll', sp: 26, ratio: 0.3, desc: '配置中の味方全員のHPを30%回復' },
+    lines: { deploy: '星の加護が、あなたに届きますように', skill: '降りそそげ、星屑の祈り――！' },
   },
   gald: {
     name: 'ガルド', title: '鉄壁の守護者', rarity: 3, element: 'light', role: 'shield',
@@ -1521,7 +1524,7 @@ TD.HERO_DEFEAT = {
   kagerou: '影は……光の前では……',
   // ★4
   akane: 'ここまで、か……。風が、止んだ',
-  fin: 'くっ……あなたに、矢を向けたくなんてなかった',
+  noel: '星が……見えなくなっていく……',
   shizuku: 'どうして……どうして、あなたが……',
   xeno: '……覚えておけ。俺たちは、まだ終わっていない',
   aster: '光よ……まだ……届かない……',
@@ -1541,7 +1544,7 @@ TD.HERO_DEFEAT = {
   minamo: '今度は……気のせいに、しなかったのに……',
   lydia: '遠くを見る目……最後まで、変わらなかったわね……',
   lumina_god: '……{name}さま。それでも、わたしは……',
-  fin: 'くっ……あなたに、矢を向けたくなんてなかった',
+  noel: '星が……見えなくなっていく……',
   shizuku: 'どうして……どうして、あなたが……',
   xeno: '……覚えておけ。俺たちは、まだ終わっていない',
   aster: '光よ……まだ……届かない……',
@@ -1626,7 +1629,7 @@ TD.ENEMIES.luminaGod = {
       waves: [
         { t: 3, e: 'royalKnight', n: 3, gap: 1.6, s: 'alt' },
         { t: 10, e: 'h_akane', n: 1, gap: 0, s: 0 },
-        { t: 14, e: 'h_fin', n: 1, gap: 0, s: 1 },
+        { t: 14, e: 'h_noel', n: 1, gap: 0, s: 1 },
         { t: 22, e: 'lightSeraph', n: 4, gap: 1.3, s: 'alt' },
         { t: 30, e: 'h_xeno', n: 1, gap: 0, s: 0 },
         { t: 32, e: 'h_shizuku', n: 1, gap: 0, s: 1 },
@@ -1663,7 +1666,7 @@ TD.ENEMIES.luminaGod = {
       one('h_gald', 2, 0), one('h_thomas', 3, 1), one('h_mia', 8, 0), one('h_lily', 9, 1), one('h_kai', 13, 0),
       one('h_glen', 18, 1), one('h_luna', 20, 0), one('h_viola', 22, 1), one('h_kagerou', 24, 0),
       one('h_blaire', 32, 0), one('h_xeno', 33, 1), one('h_aster', 36, 0), one('h_karin', 38, 1),
-      one('h_akane', 44, 0), one('h_nox', 45, 1), one('h_fin', 48, 0), one('h_zephyr', 49, 1),
+      one('h_akane', 44, 0), one('h_nox', 45, 1), one('h_noel', 48, 0), one('h_zephyr', 49, 1),
       one('h_celes', 54, 0), one('h_rune', 55, 1), one('h_shizuku', 58, 0), one('h_shigure', 59, 1),
     ] },
     { name: '七つの星', waves: [

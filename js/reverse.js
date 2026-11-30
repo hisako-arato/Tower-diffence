@@ -378,7 +378,7 @@ window.TD = window.TD || {};
         heroes: [
           { id: 'gald',  at: [2, 9],  lv: 5, lb: 0 },
           { id: 'lydia', at: [5, 7],  lv: 5, lb: 0 },
-          { id: 'fin',   at: [6, 4],  lv: 5, lb: 0 },
+          { id: 'noel',  at: [6, 4],  lv: 5, lb: 0 },
           { id: 'kai',   at: [3, 6],  lv: 5, lb: 0 },
           { id: 'mia',   at: [4, 9],  lv: 5, lb: 0 },
           { id: 'aster', at: [3, 10], lv: 5, lb: 0, t: 45 },

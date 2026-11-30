@@ -1444,6 +1444,15 @@ window.TD = window.TD || {};
             const hu = this.pas(s.src, 'healUp');
             if (hu && hu.cleanse && t.poisonT > 0) { t.poisonT = 0; this.pop(t.x, t.y - 32, '浄化', '#9dffb8', { size: 11 }); }
             this.pop(t.x, t.y - 18, '+' + Math.round(s.power), '#7dffa0', { size: 11 });
+            // ノエル「星屑の癒やし」：回復した味方の周りにいる味方も、回復量の一部だけ回復する
+            const ah = s.src.def && s.src.def.unique && s.src.def.unique.type === 'areaHeal' ? s.src.def.unique : null;
+            if (ah) {
+              for (const a of this.units) if (a !== t && !a.removed && a.hp < a.maxHp && dist(a, t) <= ah.radius * T) {
+                const h = s.power * ah.ratio; a.hp = Math.min(a.maxHp, a.hp + h);
+                this.pop(a.x, a.y - 18, '+' + Math.round(h), '#b8ffd0', { size: 10 });
+              }
+              this.fx.push({ type: 'ring', x: t.x, y: t.y, r0: 6, r1: ah.radius * T, t: 0, dur: 0.45, color: '#fff3b0', width: 3 });
+            }
           } else if (s.splash) {
             const ps = s.src.def && s.src.def.passive && s.src.def.passive.type === 'poisonSplash' ? s.src.def.passive : null;
             for (const e of this.enemies) if (!e.dead && dist(e, t) <= s.splash * T) { this.hit(s.src, e, s.power); if (ps) this.addPoison(e, ps.stacks); }

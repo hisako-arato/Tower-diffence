@@ -10,10 +10,10 @@ TD.Save = {
       stones: 0,          // 魔晶石（召喚に使う）
       crystals: 0,        // 経験の書（レベルアップに使う）
       cleared: {},        // { '1-1': 3 } ステージID → 最高★
-      party: ['lydia', 'fin', 'gald', 'mia', 'kai'],
-      owned: ['lydia', 'fin', 'gald', 'mia', 'kai'],
+      party: ['lydia', 'noel', 'gald', 'mia', 'kai'],
+      owned: ['lydia', 'noel', 'gald', 'mia', 'kai'],
       chars: {            // キャラごとの育成状態 { lv, lb(限界突破) }
-        lydia: { lv: 1, lb: 0 }, fin: { lv: 1, lb: 0 }, gald: { lv: 1, lb: 0 }, mia: { lv: 1, lb: 0 }, kai: { lv: 1, lb: 0 },
+        lydia: { lv: 1, lb: 0 }, noel: { lv: 1, lb: 0 }, gald: { lv: 1, lb: 0 }, mia: { lv: 1, lb: 0 }, kai: { lv: 1, lb: 0 },
       },
       totalPulls: 0,
       giftReceived: false,
@@ -32,6 +32,12 @@ TD.Save = {
 
   sanitize(s) {
     const d = this.defaults();
+    // フィンはノエルに差し替えた：持っていた育成状態・編成をそのまま引き継ぐ
+    if (s) {
+      const swap = a => Array.isArray(a) ? a.map(id => id === 'fin' ? 'noel' : id) : a;
+      ['owned', 'party', 'party2', 'party3'].forEach(k => { if (s[k]) s[k] = [...new Set(swap(s[k]))]; });
+      if (s.chars && s.chars.fin) { if (!s.chars.noel) s.chars.noel = s.chars.fin; delete s.chars.fin; }
+    }
     const out = Object.assign(d, s);
     out.owned = (out.owned || []).filter(id => TD.CHARS[id]);
     out.party = (out.party || []).filter(id => out.owned.includes(id)).slice(0, 6);

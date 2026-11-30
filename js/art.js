@@ -21,6 +21,7 @@ TD.CUSTOM_ART = {
   nox:      { src: 'assets/chars/nox.webp',      ratio: 1.549, face: [0.48, 0.15, 0.24] },
   // 第二部の登場人物（まだ英雄としては登場しない。ストーリーの立ち絵に使う）
   lumina_god: { src: 'assets/chars/lumina_god.webp', ratio: 0.989, face: [0.49, 0.15, 0.12] },
+  noel:       { src: 'assets/chars/noel.webp',       ratio: 1.081, face: [0.48, 0.09, 0.14] },
   astrea:     { src: 'assets/chars/astrea.webp',     ratio: 1.475, face: [0.57, 0.11, 0.16] },
   argos:      { src: 'assets/chars/argos.webp',      ratio: 1.021, face: [0.49, 0.15, 0.11] },
   leviath:    { src: 'assets/chars/leviath.webp',    ratio: 1.36,  face: [0.47, 0.17, 0.14] },
@@ -70,11 +71,7 @@ TD.ART = {
     outfit: { type: 'coat', main: '#f4fff8', sub: '#2f9a6a', trim: '#f2c94c' },
     head: 'featherband', weapon: 'greatbow', cape: ['#3fbf8a', '#1d6a4a'], aura: '#8affc0', particles: 'leaf',
   },
-  fin: {
-    skin: '#f6d5bd', hair: ['#a8703a', '#6a4220'], hairStyle: 'short', bangs: 'messy', eyes: '#3a9a5a', eyeShape: 'normal', mouth: 'grin',
-    outfit: { type: 'leather', main: '#5a8a3a', sub: '#7a5432', trim: '#d8dde6' },
-    head: 'hood', hoodColor: '#3f7a3a', weapon: 'bow',
-  },
+
   gald: {
     skin: '#e8b898', hair: ['#7a5a3a', '#4a3420'], hairStyle: 'short', bangs: 'short', eyes: '#5a4a3a', eyeShape: 'sharp', mouth: 'neutral', beard: '#6a4a2a',
     outfit: { type: 'heavy', main: '#b8862e', sub: '#6a4a1a', trim: '#e8e0c8' },
