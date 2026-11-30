@@ -34,7 +34,7 @@ TD.ROLES = {
 TD.CHARS = {
   lydia: {
     name: 'リディア', title: '聖剣の騎士姫', rarity: 5, element: 'light', role: 'sword',
-    cost: 14, hp: 2268, atk: 166, def: 85, interval: 0.9, range: 1.6, block: 1, redeploy: 30,
+    cost: 14, hp: 2268, atk: 166, def: 85, interval: 0.9, range: 1.6, block: 2, redeploy: 30,
     skill: { name: '天穹断', type: 'allStrike', sp: 30, mult: 5,
              desc: 'フィールド上の全ての敵に攻撃力500%の光属性ダメージ' },
     lines: { deploy: '聖剣の名にかけて！', skill: '天よ、裂けよ――天穹断！' },
@@ -144,7 +144,7 @@ TD.CHARS = {
   },
   kagura: {
     name: 'カグラ', title: '紅鎖の星姫', rarity: 5, element: 'fire', role: 'shield',
-    cost: 17, hp: 4252, atk: 137, def: 227, interval: 1.4, range: 1.3, block: 2, redeploy: 35,
+    cost: 17, hp: 4252, atk: 137, def: 227, interval: 1.4, range: 1.3, block: 3, redeploy: 35,
     profile: '星の鎖を操る巫女。紅い鎖で4体もの敵を同時に食い止める。',
     passive: { name: '紅鎖の陣', type: 'block', add: 2, beamImmune: true, desc: 'ブロック数+2（2→4）。ビームが効かない' },
     lines: { deploy: '……この先へは、行かせません', skill: '星よ、鎖となりて縛めよ' },
@@ -186,7 +186,7 @@ TD.CHARS = {
   },
   seira: {
     name: 'セイラ', title: '蒼波の剣聖', rarity: 5, element: 'water', role: 'sword',
-    cost: 15, hp: 2410, atk: 168, def: 100, interval: 0.9, range: 1.6, block: 1, redeploy: 30,
+    cost: 15, hp: 2410, atk: 168, def: 100, interval: 0.9, range: 1.6, block: 2, redeploy: 30,
     profile: '水の都の剣術道場を継ぐ剣聖。受けた刃をそのまま返す「水鏡」の使い手。',
     passive: { name: '常時水鏡', type: 'reflect', ratio: 0.5, defMult: 1.2, blockAdd: 1, desc: '受けたダメージの50%を常に相手に返す。防御+20%。ブロック数+1' },
     lines: { deploy: '参ります。……お覚悟を', skill: '水鏡に映るは、あなた自身の刃' },
@@ -194,7 +194,7 @@ TD.CHARS = {
   xeno: {
     name: 'ゼノ', title: '黒鉄の守護騎士', rarity: 4, kind: 'tech', element: 'dark', role: 'shield',
     unique: { name: '黒鉄の誓い', type: 'deathRedeploy', mult: 0.5, party: true, short: 'やられた時の再配置半分', desc: '出撃メンバーにいると、味方がやられたときの再配置時間が半分になる' },
-    cost: 10, hp: 2928, atk: 65, def: 173, interval: 1.4, range: 1.3, block: 2, redeploy: 25,
+    cost: 10, hp: 2928, atk: 65, def: 173, interval: 1.4, range: 1.3, block: 3, redeploy: 25,
     profile: '素顔を誰にも見せない黒鉄の騎士。仲間の盾になることだけを誓っている。',
     skill: { name: '黒鉄の咆哮', type: 'taunt', sp: 22, dur: 8, radius: 3, defMult: 1.5,
              desc: '8秒間、周囲3マスの敵の遠距離攻撃とボスの範囲攻撃を自分に引きつける。防御1.5倍' },
@@ -243,7 +243,7 @@ TD.CHARS = {
   // ★6 古代の英雄：召喚の儀には出ず、全ステージで落ちる「古代の英雄の欠片」で加入・限界突破する
   rin: {
     name: 'リン', title: '英雄王', rarity: 6, ancient: true, element: 'dark', role: 'sword',
-    cost: 18, hp: 4150, atk: 307, def: 155, interval: 0.9, range: 1.6, block: 1, redeploy: 40,
+    cost: 18, hp: 4150, atk: 307, def: 155, interval: 0.9, range: 1.6, block: 2, redeploy: 40,
     // 顕現ごとのステータス倍率（顕現0は★3より弱く、2で★4を超え、3で★5を超え、4で★5の約1.7倍）
     lbMult: [0.21, 0.4, 0.52, 0.8, 1],
     profile: '千年前、召喚士と共に七つの災厄を封じた英雄たちの王。漆黒の剣は、天も地も等しく断つ。',
@@ -266,7 +266,7 @@ TD.CHARS = {
   },
   ordra: {
     name: 'オルドラ', title: '原初の災厄', rarity: 6, dark: true, element: 'dark', role: 'shield',
-    cost: 22, hp: 7200, atk: 200, def: 260, interval: 1.4, range: 1.3, block: 3, redeploy: 40,
+    cost: 22, hp: 7200, atk: 200, def: 260, interval: 1.4, range: 1.3, block: 4, redeploy: 40,
     profile: '七柱を束ねる原初の災厄。王が約束した「永遠」を、千年のあいだ一度も疑わなかった。',
     skill: { name: '原初の咆哮', type: 'rally', sp: 30, dur: 12, atkMult: 1.4, ratio: 0.3,
              desc: '12秒間、味方全員の攻撃力1.4倍。味方全員のHPを30%回復' },
