@@ -176,14 +176,7 @@ TD.CHARS = {
              desc: '配置中の味方全員の発動スキルのゲージを10増やす' },
     lines: { deploy: '……もぐもぐ。狙いは、つけた', skill: 'みんなの分もあるよ。……一個ずつね' },
   },
-  sylphina: {
-    name: 'シルフィナ', title: '天翔ける風詠み', rarity: 5, element: 'wind', role: 'mage',
-    cost: 15, hp: 1021, atk: 168, def: 22, interval: 1.9, range: 3.0, splash: 0.9, redeploy: 30,
-    profile: '空の神殿で風の声を聴く巫女。彼女が歌えば、嵐さえ道を譲る。',
-    skill: { name: '大竜巻', type: 'vortex', sp: 30, mult: 4, radius: 2.4,
-             desc: '射程内の敵を一か所に吸い寄せ、攻撃力400%の範囲ダメージ（足止め中の敵とボスは吸い寄せない）' },
-    lines: { deploy: '風が、あなたを選んだのね', skill: '集え、天の風――大竜巻' },
-  },
+
   seira: {
     name: 'セイラ', title: '蒼波の剣聖', rarity: 5, element: 'water', role: 'sword',
     cost: 15, hp: 2410, atk: 168, def: 100, interval: 0.9, range: 1.6, block: 2, redeploy: 30,
@@ -1539,7 +1532,6 @@ TD.HERO_DEFEAT = {
   meltia: '癒やせない傷も、あるのですね……',
   kagura: '星が……初めて、外れました……',
   nereia: 'だから言ったでしょう……死ねる世界のほうが、好きなの……',
-  sylphina: '風が……止まる……',
   seira: '湖の光……守れなかった……',
   minamo: '今度は……気のせいに、しなかったのに……',
   lydia: '遠くを見る目……最後まで、変わらなかったわね……',
@@ -1669,9 +1661,9 @@ TD.ENEMIES.luminaGod = {
       one('h_akane', 44, 0), one('h_nox', 45, 1), one('h_noel', 48, 0), one('h_zephyr', 49, 1),
       one('h_celes', 54, 0), one('h_rune', 55, 1), one('h_shizuku', 58, 0), one('h_shigure', 59, 1),
     ] },
-    { name: '七つの星', waves: [
+    { name: '六つの星', waves: [
       one('h_kagura', 2, 0), one('h_meltia', 5, 1), one('h_seira', 14, 1), one('h_minamo', 16, 0),
-      one('h_nereia', 26, 0), one('h_sylphina', 28, 1), one('h_lydia_last', 40, 0),
+      one('h_nereia', 26, 0), one('h_lydia_last', 40, 0),
     ] },
     { name: '神ルミナ', waves: [
       one('luminaGod', 2, 0),
@@ -1683,7 +1675,7 @@ TD.ENEMIES.luminaGod = {
   ];
   TD.STAGES.push({
     id: 'Ⅱ5-1', chapter: C, name: '神の座', part: 2, lock: 5, theme: 'abyss', phases,
-    brief: '最後の戦いです。英雄たちの壁、七つの星、そして神ルミナ――3つの段階を通しで戦います。段階が変わっても配置・HP・魔力・ライフはそのまま引き継がれ、負けたら最初からです。神ルミナは「封印の光」で、配下を1人ずつ封じてきます。',
+    brief: '最後の戦いです。英雄たちの壁、六つの星、そして神ルミナ――3つの段階を通しで戦います。段階が変わっても配置・HP・魔力・ライフはそのまま引き継がれ、負けたら最初からです。神ルミナは「封印の光」で、配下を1人ずつ封じてきます。',
     lives: 20, mana: 30, hpScale: 3.0, reward: 500, exp: 3000, recLv: 60, map: mapOf('5-4'),
     waves: phases.flatMap(p => p.waves),
   });

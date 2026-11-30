@@ -25,7 +25,7 @@
 | nereia.webp | ネレイア（★5 闇・魔） | AI生成（背景除去：BiRefNet） |
 | akane.webp | アカネ（★4 風・剣） | AI生成（背景除去：isnet-anime） |
 | shizuku.webp | シズク（★4 闇・弓） | AI生成（背景除去：isnet-anime） |
-| sylphina.webp | シルフィナ（★5 風・魔） | AI生成（背景除去：isnet-anime） |
+| sylphina.webp | （未使用）もとはシルフィナ（★5 風・魔）。シルフィナはゲームから外したが、絵は今後のキャラに使い回せるよう残している | AI生成（背景除去：isnet-anime） |
 | seira.webp | セイラ（★5 水・剣） | AI生成（背景除去：BiRefNet） |
 | xeno.webp | ゼノ（★4 闇・盾） | AI生成（背景除去：BiRefNet） |
 | karin.webp | カリン（★4 火・癒） | AI生成（背景除去：BiRefNet） |

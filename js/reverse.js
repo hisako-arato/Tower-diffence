@@ -463,7 +463,7 @@ window.TD = window.TD || {};
       brief: '星読みのカグラと風の英雄たちが待ち構えています。風には火が強い――溶岩ゴーレムが有効です。二つの出現口を使い分けて、守りの薄い側から攻めましょう（出現口はタップで選べます）。',
       reverse: {
         goal: 10, time: 170, mana: 16, manaRate: 2,
-        heroes: [hero('kagura', 4, 7, 60), hero('nox', 2, 8, 60), hero('akane', 6, 4, 60), hero('zephyr', 3, 6, 60), hero('sylphina', 5, 9, 60), hero('soyo', 0, 10, 60), hero('mint', 7, 9, 60, 60)],
+        heroes: [hero('kagura', 4, 7, 60), hero('nox', 2, 8, 60), hero('akane', 6, 4, 60), hero('zephyr', 3, 6, 60), hero('rune', 5, 9, 60), hero('soyo', 0, 10, 60), hero('mint', 7, 9, 60, 60)],
         hand: echoHand([{ e: 'lavaGolem', cost: 15, cd: 10 }]),
         powers: basePowers,
       },
@@ -487,7 +487,7 @@ window.TD = window.TD || {};
       brief: '神の座へ続く階を、★5の英雄たちが守ります。最後にはリディアが駆けつけます。すべての権能を使って押し切りましょう。',
       reverse: {
         goal: 12, time: 180, mana: 20, manaRate: 2.2,
-        heroes: [hero('kagura', 4, 7, 60), hero('seira', 3, 8, 60), hero('minamo', 5, 8, 60), hero('nereia', 4, 4, 60), hero('sylphina', 1, 9, 60), hero('meltia', 4, 11, 60), hero('lydia', 4, 10, 60, 100)],
+        heroes: [hero('kagura', 4, 7, 60), hero('seira', 3, 8, 60), hero('minamo', 5, 8, 60), hero('nereia', 4, 4, 60), hero('meltia', 4, 11, 60), hero('lydia', 4, 10, 60, 100)],
         hand: echoHand([{ e: 'vargEcho', cost: 18, cd: 15 }, { e: 'ignisEcho', cost: 24, cd: 0, limit: 1 }]),
         powers: basePowers,
       },

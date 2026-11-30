@@ -963,7 +963,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
       `<div class="er-title">結界の守り手<small>${gaidenEnd ? '第二部 外伝 ルミナの物語' : '第二部'}</small></div>` +
       (gaidenEnd ? group('神', ['lumina_god']) : '') +
       group('王と六柱', ['rin', ...ids(6).filter(id => TD.CHARS[id].dark)]) +
-      group('七つの星', ids(5)) + group('英雄たち', ids(4)) + group('王都の仲間たち', ids(3)) +
+      group('六つの星', ids(5)) + group('英雄たち', ids(4)) + group('王都の仲間たち', ids(3)) +
       `<div class="er-sec">そして</div><div class="er-god"><img src="${TD.CUSTOM_ART.lumina_god.src}" alt=""><small>生命の循環の神 ルミナ</small></div>` +
       `<div class="er-sec">召喚士</div><div class="er-me">${esc(save.playerName || '召喚士')}</div>` +
       `<div class="er-thanks">Thank you for playing</div></div>` +

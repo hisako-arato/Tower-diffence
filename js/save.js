@@ -37,6 +37,9 @@ TD.Save = {
       const swap = a => Array.isArray(a) ? a.map(id => id === 'fin' ? 'noel' : id) : a;
       ['owned', 'party', 'party2', 'party3'].forEach(k => { if (s[k]) s[k] = [...new Set(swap(s[k]))]; });
       if (s.chars && s.chars.fin) { if (!s.chars.noel) s.chars.noel = s.chars.fin; delete s.chars.fin; }
+      // シルフィナはゲームから外した：持っていても、所持・育成状態・編成から取り除く
+      ['owned', 'party', 'party2', 'party3', 'revGenerals'].forEach(k => { if (Array.isArray(s[k])) s[k] = s[k].filter(id => id !== 'sylphina'); });
+      if (s.chars) delete s.chars.sylphina;
     }
     const out = Object.assign(d, s);
     out.owned = (out.owned || []).filter(id => TD.CHARS[id]);

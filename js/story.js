@@ -20,7 +20,6 @@ TD.SPEAKERS = {
   ordra:   { name: 'オルドラ', art: 'ordra', title: '原初の災厄' },
   rin:     { char: 'rin' },
   minamo:  { char: 'minamo' },
-  sylphina: { char: 'sylphina' },
   // 第二部：まだ英雄として登場しない者は、art（TD.CUSTOM_ART のキー）と title で立ち絵を出す
   lumina_god: { name: 'ルミナ', art: 'lumina_god', title: '生命の循環の神' },
   astrea:   { name: 'アストレア', art: 'astrea', title: '天秤の災厄' },
@@ -890,10 +889,10 @@ TD.STORY['Ⅱ4-4-post'] = {
 TD.STORY['Ⅱ4-5-pre'] = {
   title: '第二部 第4章　天への階', chapter: 'p2c4',
   lines: [
-    [null, '神の座へ続く、光の階。その入口を、七つの星が守っていた。', { bg: 'void' }],
+    [null, '神の座へ続く、光の階。その入口を、六つの星が守っていた。', { bg: 'void' }],
     ['nereia', '言ったでしょう。次に会う時は、敵だって。'],
     ['seira', 'ここが最後の守りです。……通しません。'],
-    ['sylphina', '風が泣いています。あなたの選ぶ世界には、風が吹かないから。'],
+    ['minamo', 'あなたの選ぶ世界では、水が流れない。……流れない水は、いつか腐るだけよ。'],
     ['ordra', '主よ。我ら六柱、すべての力をお使いください。'],
     ['me', 'ああ。……行くぞ。'],
   ],
@@ -928,9 +927,9 @@ TD.STORY['Ⅱ5-1-pre'] = {
   ],
 };
 TD.STORY['Ⅱ5-1-p2'] = {
-  title: '第二部 第5章　七つの星', chapter: 'p2c5',
+  title: '第二部 第5章　六つの星', chapter: 'p2c5',
   lines: [
-    [null, '英雄たちの壁が崩れる。その奥で、七つの星が光を放った。', { bg: 'void', fx: 'flash' }],
+    [null, '英雄たちの壁が崩れる。その奥で、六つの星が光を放った。', { bg: 'void', fx: 'flash' }],
     ['kagura', '星は、今もあなたの勝利を告げています。……それでも、わたしたちはここに立ちます。'],
     ['nereia', '死ねる世界のほうが、好きなのよ。何度でも言うわ。'],
     ['lydia', '{name}。……あなたを止めるのは、わたしの役目よ。'],
