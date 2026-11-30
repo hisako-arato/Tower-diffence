@@ -22,7 +22,7 @@ window.TD = window.TD || {};
       this.rushT = 0; this.rushMult = 1; this.curseT = 0; this.curseMult = 1;
       this.aiT = 0;
       this.effects = [];   // 効いている権能・スキル（画面上部に顔と残り秒数で出す）
-      if (this.spawns.length > 1) setTimeout(() => { if (!this.over) this.toast('盤面をタップすると、召喚する出現口を左右で切り替えられます'); }, 2200);
+      if (this.spawns.length > 1) setTimeout(() => { if (!this.over) this.toast('盤面をタップすると、召喚する出現口を切り替えられます'); }, 2200);
     }
 
     // ---------- 手札（魔物と権能） ----------
@@ -472,14 +472,15 @@ window.TD = window.TD || {};
     },
     {
       id: 'Ⅱ4-4', type: 'reverse', part: 2, chapter: C, name: '紅蓮の火口', theme: 'lava', hpScale: 4.2, lives: 0, reward: 150, exp: 1250, recLv: 60,
-      brief: '紅蓮の火口を守るのは、ブレアとカリンたち炎の英雄です。火には水が強い――氷のゴーレムと潮の魔導士が有効です。',
+      brief: '紅蓮の火口を守るのは、ブレアとカリンたち炎の英雄です。三つの出現口から攻め込めます。火には水が強い――氷のゴーレムと潮の魔導士が有効です。',
       reverse: {
         goal: 10, time: 170, mana: 17, manaRate: 2,
-        heroes: [hero('blaire', 3, 7, 60), hero('garo', 6, 5, 60), hero('shizuku', 4, 4, 60), hero('kai', 4, 8, 60), hero('karin', 4, 10, 60), hero('xeno', 4, 11, 60, 50), hero('rune', 7, 8, 60, 90)],
+        heroes: [hero('blaire', 4, 7, 60), hero('garo', 6, 5, 60), hero('shizuku', 3, 4, 60), hero('kai', 5, 8, 60), hero('karin', 4, 9, 60), hero('xeno', 3, 10, 60, 50), hero('rune', 7, 8, 60, 90)],
         hand: echoHand([{ e: 'tideMage', cost: 7, cd: 3 }, { e: 'iceGolem', cost: 14, cd: 9 }]),
         powers: basePowers,
       },
-      map: ['...S.....', '...#.~~..', '...#.~...', '...####..', '.~....#..', '..#####..', '..#...~..', '..####...', '~....#...', '..####.~.', '..#......', '..######.', '.......G.'],
+      // 三本道：三つの出現口から攻め込み、途中で一つにまとまる（出現口は盤面のタップで切り替え）
+      map: ['S...S...S', '#...#...#', '#...#...#', '##..#..##', '.#..#..#.', '.#######.', '....#....', '....#....', '..###....', '..#...~..', '..####...', '.....#...', '.....G...'],
       waves: [],
     },
     {

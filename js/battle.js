@@ -4,7 +4,7 @@ window.TD = window.TD || {};
 (function () {
   const T = 40, COLS = 9, ROWS = 13, W = COLS * T, H = ROWS * T;
   // 道：# は共通の道、a / b は「広い道」の左右の車線（その車線から出た敵だけが通る）
-  const PATH = '#SGab';
+  const PATH = '#SGabh';   // h：跳ね橋（道。上がっている間は敵が手前で待つ）
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   // ステージの見た目（theme）
   TD.THEMES = {
@@ -46,7 +46,14 @@ window.TD = window.TD || {};
       });
 
       // s: 'alt' … 出現地点を交互に使う（広い道の左右の車線に振り分ける）／ 'c0' … 結界の亀裂0
-      const sIdx = (ws, i) => ws === 'alt' ? i % Math.min(2, baseSpawns) : typeof ws === 'string' && ws[0] === 'c' ? baseSpawns + +ws.slice(1) : (ws || 0);
+      // 'all' … すべての出現口を順番に使う
+      const sIdx = (ws, i) => ws === 'alt' ? i % Math.min(2, baseSpawns) : ws === 'all' ? i % baseSpawns : typeof ws === 'string' && ws[0] === 'c' ? baseSpawns + +ws.slice(1) : (ws || 0);
+      this.baseSpawns = baseSpawns;
+      // ワープ門：出現口 s からの道の from の位置に入った敵は、to の位置から出てくる
+      this.warps = (stage.warps || []).map(w => { const r = this.routeFor(w.s || 0), fi = Math.max(1, Math.floor(r.length * w.from)), ti = Math.min(r.length - 1, Math.floor(r.length * w.to)); return { route: r, fromIdx: fi, toIdx: ti, a: r[fi - 1], b: r[ti - 1] }; });
+      this.tunnels = [];   // 地中を進んでいる敵
+      this.bridgeUp = false; this.bridgeT = stage.bridge ? stage.bridge.first : 0;
+      this.fogCd = stage.fog ? stage.fog.first : 0;
       this.buildEvents = (waves, t0) => {
         const ev = [];
         for (const w of waves) for (let i = 0; i < w.n; i++) ev.push({ t: t0 + w.t + i * w.gap, e: w.e, s: sIdx(w.s, i), g: w.g });
@@ -145,7 +152,7 @@ window.TD = window.TD || {};
         const c = (this.grid[s[1] + dy] || [])[s[0] + dx];
         if (c === 'a' || c === 'b') { lane = c; break; }
       }
-      const allow = '#SG' + (lane || 'ab');
+      const allow = '#SGh' + (lane || 'ab');
       for (const g of cands) {
         const r = this.findRoute(s, g, allow);
         if (r.length && r[0].x === s[0] * T + T / 2 && r[0].y === s[1] * T + T / 2 && (!best || r.length < best.length)) best = r;
@@ -219,6 +226,17 @@ window.TD = window.TD || {};
           if (dx) { const lx = px + (dx > 0 ? T : 0); g.moveTo(lx, py + 4); g.lineTo(lx, py + T - 4); }
           else { const ly = py + (dy > 0 ? T : 0); g.moveTo(px + 4, ly); g.lineTo(px + T - 4, ly); }
           g.stroke(); g.setLineDash([]);
+        }
+        if (ch === 'h') {   // 跳ね橋：板の道
+          g.fillStyle = '#7a5230'; g.fillRect(px + 2, py, T - 4, T);
+          g.fillStyle = '#5a3a20'; for (let i = 0; i < 5; i++) g.fillRect(px + 2, py + 3 + i * 9, T - 4, 2);
+          g.fillStyle = '#3a2410'; g.fillRect(px, py, 3, T); g.fillRect(px + T - 3, py, 3, T);
+        }
+        if (ch === 'z') {   // 聖域：置いたキャラの攻撃と射程が上がる
+          const grd = g.createRadialGradient(px + 20, py + 20, 2, px + 20, py + 20, 22);
+          grd.addColorStop(0, 'rgba(255,245,190,.75)'); grd.addColorStop(1, 'rgba(255,220,120,0)');
+          g.fillStyle = grd; g.fillRect(px, py, T, T);
+          g.strokeStyle = 'rgba(255,230,140,.9)'; g.lineWidth = 1.5; g.beginPath(); g.arc(px + 20, py + 20, 13, 0, Math.PI * 2); g.stroke();
         }
         if (ch === 'S') {
           const grd = g.createRadialGradient(px + 20, py + 20, 2, px + 20, py + 20, 18);
@@ -314,8 +332,8 @@ window.TD = window.TD || {};
       if (this.burnTiles.some(b => b.cx === cx && b.cy === cy)) return false;   // 燃えているマス
       if (this.mana < card.def.cost) return false;
       const ch = this.grid[cy][cx];
-      if (TD.ROLES[card.def.role].anywhere) return ch === '#' || ch === 'a' || ch === 'b' || ch === '.';   // 神：どこにでも置ける
-      return TD.ROLES[card.def.role].melee ? (ch === '#' || ch === 'a' || ch === 'b') : ch === '.';
+      if (TD.ROLES[card.def.role].anywhere) return ch === '#' || ch === 'a' || ch === 'b' || ch === '.' || ch === 'z';   // 神：どこにでも置ける
+      return TD.ROLES[card.def.role].melee ? (ch === '#' || ch === 'a' || ch === 'b') : (ch === '.' || ch === 'z');   // 跳ね橋（h）には置けない
     }
 
     deploy(card, cx, cy) {
@@ -340,6 +358,12 @@ window.TD = window.TD || {};
 
     // 神の使徒が消える（カードの待ち時間などは関係ない）
     removeTemp(u) {
+      if (u.crystalObj && !this.crystalBroken) {
+        this.crystalBroken = true; this.enemyAtkBuff = 1.3; this.enemySpdBuff = 1.2;
+        this.toast('結界石が砕けた……！ 敵がすべて強くなる');
+        this.fx.push({ type: 'flash', t: 0, dur: 0.6, color: 'rgba(255,80,80,' }); this.shake(6, 0.4);
+      }
+      if (u.escortObj && !this.escortArrived) { this.escortLost = true; this.toast(`${u.def.name}が壊された……`); }
       this.units = this.units.filter(x => x !== u);
       for (const e of u.blocking) e.blockedBy = null;
       u.blocking = []; u.removed = true;
@@ -689,6 +713,46 @@ window.TD = window.TD || {};
       this._cutinT = setTimeout(() => c.classList.remove('show'), star5 ? 1500 : 1300);
     }
 
+    drawGimmicks(g) {
+      const t = performance.now() / 1000;
+      // 跳ね橋：上がっている間は、橋の下の溶岩が見える
+      if (this.stage.bridge && this.bridgeUp) for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+        if (this.grid[y][x] !== 'h') continue;
+        const px = x * T, py = y * T;
+        g.fillStyle = '#5a1408'; g.fillRect(px, py, T, T);
+        g.fillStyle = `rgba(255,${120 + Math.sin(t * 3 + x) * 40},40,.55)`; g.fillRect(px + 3, py + 3, T - 6, T - 6);
+        g.strokeStyle = '#3a2410'; g.lineWidth = 3; g.beginPath(); g.moveTo(px + 2, py + 2); g.lineTo(px + T - 2, py + T - 2); g.stroke();
+      }
+      // ワープ門
+      for (const w of this.warps) for (const p of [w.a, w.b]) {
+        const r = 14 + Math.sin(t * 4) * 2;
+        g.strokeStyle = 'rgba(200,120,255,.9)'; g.lineWidth = 3; g.beginPath(); g.ellipse(p.x, p.y, r, r * 0.6, 0, 0, Math.PI * 2); g.stroke();
+        g.fillStyle = 'rgba(120,40,200,.35)'; g.beginPath(); g.ellipse(p.x, p.y, r - 3, (r - 3) * 0.6, 0, 0, Math.PI * 2); g.fill();
+      }
+      // 地中を進む敵の盛り土
+      for (const tn of this.tunnels) {
+        const e = tn.e, p = e.route[Math.max(0, Math.min(e.route.length - 1, Math.round(e.idx + (tn.outIdx - e.idx) * (1 - tn.t / e.def.burrow.time)) - 1))];
+        g.fillStyle = '#6a4220'; g.beginPath(); g.ellipse(p.x, p.y + 6, 10, 5, 0, Math.PI, 0); g.fill();
+      }
+      // 霧
+      if (this.fogOn) { g.fillStyle = 'rgba(210,215,225,.22)'; g.fillRect(0, 0, W, H); }
+    }
+
+    // 護衛の馬車：足止めしている敵がいない間だけ進む
+    moveEscort(u, dt) {
+      u.flash = Math.max(0, u.flash - dt);
+      u.blocking = u.blocking.filter(e => !e.dead && !e.leaked && e.blockedBy === u && this.enemies.includes(e));
+      if (this.escortArrived || u.blocking.length) return;
+      let move = u.speed * T * dt;
+      while (move > 0 && u.pi < u.path.length) {
+        const tgt = u.path[u.pi], dx = tgt.x - u.x, dy = tgt.y - u.y, d = Math.hypot(dx, dy);
+        if (d <= move) { u.x = tgt.x; u.y = tgt.y; u.pi++; move -= d; } else { u.x += dx / d * move; u.y += dy / d * move; move = 0; }
+      }
+      u.cx = Math.floor(u.x / T); u.cy = Math.floor(u.y / T);
+      if (u.pi >= u.path.length) { this.escortArrived = true; this.toast(`${u.def.name}が無事にたどり着いた！`); this.fx.push({ type: 'ring', x: u.x, y: u.y, r0: 6, r1: 40, t: 0, dur: 0.7, color: '#7dffa0', width: 6 }); }
+    }
+    tileAt(p) { return (this.grid[Math.floor(p.y / T)] || [])[Math.floor(p.x / T)]; }
+
     // 神の使徒を置く道のマス：拠点に一番近い敵の少し先から、拠点へ向かって空いているマスを選ぶ
     apostleSpots(n) {
       const road = (cx, cy) => { const ch = (this.grid[cy] || [])[cx]; return ch === '#' || ch === 'a' || ch === 'b'; };
@@ -736,7 +800,7 @@ window.TD = window.TD || {};
     // ---------- ステータス ----------
     // 常時スキル
     pas(u, type) { const p = u.def.passive; return p && p.type === type ? p : null; }
-    rangeOf(u) { const p = this.pas(u, 'range'); return u.def.range * (p ? p.mult : 1) * (this.blizzardT > 0 ? this.blizzardMult : 1); }   // blizzard：グラキエスの吹雪
+    rangeOf(u) { const p = this.pas(u, 'range'); return u.def.range * (p ? p.mult : 1) * (this.blizzardT > 0 ? this.blizzardMult : 1) * (this.grid[u.cy] && this.grid[u.cy][u.cx] === 'z' ? 1.2 : 1); }   // 聖域：射程1.2倍   // blizzard：グラキエスの吹雪
     splashOf(u) { const p = this.pas(u, 'splash'); return u.def.splash ? u.def.splash * (p ? p.mult : 1) : 0; }
     atkOf(u) {
       let a = u.def.atk * (u.buff && u.buff.atk ? u.buff.atk : 1) * (u.atkUpT > 0 ? u.atkUpMult : 1);
@@ -745,7 +809,7 @@ window.TD = window.TD || {};
       // 隊長の号令：隣接（8方向）の味方の攻撃力アップ（自分は対象外・重複しない）
       let adj = 1;
       for (const o of this.units) { const p = this.pas(o, 'adjAtk'); if (p && o !== u && Math.abs(o.cx - u.cx) <= 1 && Math.abs(o.cy - u.cy) <= 1) adj = Math.max(adj, p.mult); }
-      return a * adj;
+      return a * adj * (this.grid[u.cy] && this.grid[u.cy][u.cx] === 'z' ? 1.3 : 1);   // 聖域のマス：攻撃（回復）1.3倍
     }
     defOf(u) {
       const b = u.buff;
@@ -776,6 +840,7 @@ window.TD = window.TD || {};
         return;
       }
       if (e.dmgCut) power *= 1 - e.dmgCut;   // 攻守反転：将オルドラの守り
+      if (e.def.frontGuard && src && src.melee) power *= 1 - e.def.frontGuard;   // 盾を持つ敵：剣士・盾騎士の攻撃を減らす
       const bb = burst || (this._burst && this._burst.src === src ? this._burst : null);
       const m = TD.elemMult(src.def.element, e.def.element);
       let crit = false;
@@ -820,6 +885,9 @@ window.TD = window.TD || {};
         if (e.def.boss) this.fx.push({ type: 'flash', t: 0, dur: 0.8, color: 'rgba(255,255,255,' });
         // 災厄の残響：魂が光となって空へ還る（輪廻へ）
         if (e.def.soul) this.fx.push({ type: 'soulRise', x: e.x, y: e.y, t: 0, dur: 3, seed: Math.random() * 100 });
+        if (e.def.boss) this.bossDown = true;
+        // 分裂する敵：倒すと小さな敵に分かれる
+        if (e.def.split) (this._summons = this._summons || []).push({ from: e, type: e.def.split.e, n: e.def.split.n, quiet: true });
         // かつての仲間：倒れる時のひとこと
         if (e.def.heroId && !e.def.general) this.pop(e.x, e.y - e.size - 14, ((TD.HERO_DEFEAT && TD.HERO_DEFEAT[e.def.heroId]) || '……っ').replace('{name}', (TD.app && TD.app.save.playerName) || 'あなた'), '#fff', { size: 11, dur: 2.4, bubble: true });
       }
@@ -838,7 +906,7 @@ window.TD = window.TD || {};
       const ev = this.pas(u, 'evade');
       if (ev && Math.random() < ev.chance) { this.pop(u.x, u.y - 20, 'MISS', '#c8f0ff', { size: 11 }); return; }
       const m = TD.elemMult(e.def.element, u.def.element);
-      const raw = (power != null ? power : e.atk) * (e.atkMult || 1) * m;   // atkMult：攻守反転の将リンの鼓舞
+      const raw = (power != null ? power : e.atk) * (e.atkMult || 1) * (this.enemyAtkBuff || 1) * m;   // atkMult：攻守反転の将リンの鼓舞
       let d = Math.max(raw - this.defOf(u), raw * 0.15);
       if (u.shieldT > 0) d *= 1 - u.shieldRed;
       d = Math.round(d);
@@ -882,6 +950,7 @@ window.TD = window.TD || {};
       if (this.over) return;
       this.time += dt;
       this.mana = Math.min(99, this.mana + dt);
+      this.updateGimmicks(dt);
 
       for (const c of this.cards) if (c.state === 'cool' && (c.cd -= dt) <= 0) { c.state = 'ready'; c.cd = 0; }
 
@@ -905,7 +974,7 @@ window.TD = window.TD || {};
           this.totalEnemies++;
           this.fx.push({ type: 'ring', x: m.x, y: m.y, r0: 4, r1: 22, t: 0, dur: 0.4, color: '#a060ff' });
         }
-        this.toast(`${this._summons[0].from.def.name}が魔物を呼んだ！`);
+        if (!this._summons[0].quiet) this.toast(`${this._summons[0].from.def.name}が魔物を呼んだ！`);
         this._summons = null;
       }
       this.updateUnits(dt);
@@ -921,15 +990,63 @@ window.TD = window.TD || {};
       if (this.burnTiles.length) { for (const b of this.burnTiles) b.t -= dt; this.burnTiles = this.burnTiles.filter(b => b.t > 0); }
       for (const p of this.pops) p.t += dt;
       this.pops = this.pops.filter(p => p.t < p.dur);
-      this.enemies = this.enemies.filter(e => !e.dead && !e.leaked);
+      this.enemies = this.enemies.filter(e => !e.dead && !e.leaked && !e.inTunnel);
 
       this.checkEnd();
     }
 
+    // ---------- ステージの仕掛け ----------
+    updateGimmicks(dt) {
+      const st = this.stage;
+      // 跳ね橋：一定時間ごとに上がり、その間は敵が橋の手前で待つ
+      if (st.bridge && (this.bridgeT -= dt) <= 0) {
+        this.bridgeUp = !this.bridgeUp;
+        this.bridgeT = this.bridgeUp ? st.bridge.up : st.bridge.down;
+        this.toast(this.bridgeUp ? '跳ね橋が上がった！ 敵が橋の手前で足止めされる' : '跳ね橋が下りた');
+      }
+      // 霧：一定時間ごとに立ちこめ、味方の射程が縮む
+      if (st.fog && (this.fogCd -= dt) <= 0) {
+        this.fogCd = st.fog.every; this.blizzardT = st.fog.dur; this.blizzardMult = st.fog.mult; this.fogOn = true;
+        this.toast('濃い霧が立ちこめた！ しばらく射程が縮む');
+      }
+      if (this.fogOn && !(this.blizzardT > 0)) this.fogOn = false;
+      // 結界石：道のそばの守るべき石（壊されると、敵がすべて強くなる）
+      if (st.crystal && !this.crystal) {
+        const c = st.crystal, def = { name: '結界石', element: 'light', role: 'shield', rarity: 0, hp: c.hp, atk: 0, def: c.def || 60, interval: 99, range: 0, block: 0, cost: 0, lines: {} };
+        this.crystal = { id: ++this.uid, card: { id: 'crystal', def, temp: true }, def, cx: c.at[0], cy: c.at[1], x: c.at[0] * T + T / 2, y: c.at[1] * T + T / 2,
+          hp: def.hp, maxHp: def.hp, sp: 0, cd: 99, blocking: [], buff: null, buffT: 0, melee: false, flash: 0, angle: 0, temp: true, ttl: Infinity, crystalObj: true };
+        this.units.push(this.crystal);
+      }
+      // 護衛：避難の馬車が道を進む。拠点まで届けば守りきり、壊されると負け
+      if (st.escort && !this.escort && this.time >= (st.escort.start || 0)) {
+        const E = st.escort, path = this.routeFor(E.s || 0, E.g);
+        const def = { name: E.name || '避難の馬車', element: 'light', role: 'shield', rarity: 0, hp: E.hp, atk: 0, def: E.def || 40, interval: 99, range: 0, block: E.block || 2, cost: 0, lines: {} };
+        const p0 = path[Math.min(path.length - 2, E.ahead || 2)];   // 出現口より少し先から出発する
+        this.escort = { id: ++this.uid, card: { id: 'escort', def, temp: true }, def, cx: Math.floor(p0.x / T), cy: Math.floor(p0.y / T), x: p0.x, y: p0.y,
+          hp: def.hp, maxHp: def.hp, sp: 0, cd: 99, blocking: [], buff: null, buffT: 0, melee: true, flash: 0, angle: Math.PI / 2, temp: true, ttl: Infinity, escortObj: true, path, pi: path.indexOf(p0) + 1, speed: E.speed || 0.3 };
+        this.units.push(this.escort);
+        this.toast(`${def.name}が出発した！ 拠点まで守り抜こう`);
+      }
+      // 地中を進む敵：しばらくして、道の先から出てくる
+      for (const tn of this.tunnels) if ((tn.t -= dt) <= 0) {
+        const e = tn.e, p = e.route[tn.outIdx - 1];
+        e.idx = tn.outIdx; e.x = p.x; e.y = p.y; e.inTunnel = false; e.blockedBy = null; e.passed.clear();
+        this.enemies.push(e);
+        this.fx.push({ type: 'burst', x: e.x, y: e.y, t: 0, dur: 0.4, color: '#a0602a' });
+      }
+      this.tunnels = this.tunnels.filter(tn => tn.t > 0);
+    }
+
     // 勝敗の判定（攻守反転モードでは上書きする）
     checkEnd() {
-      if (this.lives <= 0) this.finish(false);
-      else if (this.evIdx >= this.events.length && !this.enemies.length) {
+      const st = this.stage;
+      if (this.lives <= 0 || this.escortLost) { this.finish(false); return; }
+      if (st.survive && this.time >= st.survive) { this.finish(true); return; }   // 耐久：決められた時間を守り抜けば勝ち
+      if (st.bossOnly && this.bossDown) { this.finish(true); return; }            // ボスを止めるだけ：ボスを倒せば勝ち
+      if (st.survive || st.bossOnly) return;
+      if (st.escort && !this.escortArrived) return;                                // 護衛：馬車が着くまでは終わらない
+      if (this._summons || this.tunnels.length) return;                           // 分裂・地中の敵が残っている
+      if (this.evIdx >= this.events.length && !this.enemies.length) {
         const P = this.stage.phases;
         if (P && this.phase < P.length - 1) this.nextPhase();
         else this.finish(true);
@@ -947,11 +1064,21 @@ window.TD = window.TD || {};
     spawn(type, s, g) {
       // 拠点が2つ以上あるのに行き先の指定がない時は、分かれ道でどちらへ進むかをランダムに決める（届かない拠点なら近い方へ）
       if (g == null && this.goals.length > 1) g = Math.floor(Math.random() * this.goals.length);
+      // 道を選ぶ敵（王都騎士など）：出現口・拠点の組み合わせのうち、守りの一番薄い道を選ぶ
+      if (TD.ENEMIES[type].smart && this.units.length && (this.baseSpawns > 1 || this.goals.length > 1) && (s || 0) < this.baseSpawns) {
+        let best = null, bs = Infinity;
+        for (let si = 0; si < this.baseSpawns; si++) for (let gi = 0; gi < this.goals.length; gi++) {
+          const r = this.routeFor(si, gi);
+          const sc = this.units.reduce((a, u) => a + (u.temp ? 0 : r.some(p => dist(p, u) <= this.rangeOf(u) * T + 4) ? 1 : 0), 0) + Math.random() * 0.5;
+          if (sc < bs) { bs = sc; best = [si, gi]; }
+        }
+        if (best) [s, g] = best;
+      }
       const def = TD.ENEMIES[type], route = this.routeFor(s || 0, g);
       const hp = Math.round(def.hp * this.stage.hpScale);
       const e = {
         def, route, idx: 1, x: route[0].x, y: route[0].y, hp, maxHp: hp, atk: def.atk * this.stage.hpScale,
-        size: def.size, cd: def.interval, blockedBy: null, passed: new Set(), frozen: 0, slowT: 0, flash: 0, walk: Math.random() * 6,
+        size: def.size, cd: def.interval, blockedBy: null, passed: new Set(), frozen: 0, slowT: 0, flash: 0, walk: Math.random() * 6, si: s || 0,
       };
       this.enemies.push(e);
       if (def.boss) {
@@ -1105,10 +1232,27 @@ window.TD = window.TD || {};
           else { e.x += dx / d * move; e.y += dy / d * move; e.idx = 1 + Math.floor((1 - d / e.d0) * (e.route.length - 2)); }
           move = 0;
         }
+        move *= this.enemySpdBuff || 1;   // 結界石が砕けた後は、敵がすべて速くなる
         while (move > 0 && e.idx < e.route.length) {
           const tgt = e.route[e.idx], dx = tgt.x - e.x, dy = tgt.y - e.y, d = Math.hypot(dx, dy);
+          // 跳ね橋が上がっている間は、橋の手前で待つ（飛ぶ敵は関係ない）
+          if (this.bridgeUp && !e.def.flying && this.tileAt(tgt) === 'h' && this.tileAt(e) !== 'h') break;
           if (d <= move) { e.x = tgt.x; e.y = tgt.y; e.idx++; move -= d; }
           else { e.x += dx / d * move; e.y += dy / d * move; move = 0; }
+        }
+        // ワープ門
+        for (const w of this.warps) if (e.route === w.route && !e.warped && e.idx >= w.fromIdx && e.idx < w.toIdx && !e.blockedBy) {
+          e.warped = true; e.idx = w.toIdx; e.x = w.b.x; e.y = w.b.y; e.passed.clear();
+          this.fx.push({ type: 'ring', x: w.a.x, y: w.a.y, r0: 20, r1: 4, t: 0, dur: 0.35, color: '#c070ff', width: 4 });
+          this.fx.push({ type: 'ring', x: w.b.x, y: w.b.y, r0: 4, r1: 22, t: 0, dur: 0.35, color: '#c070ff', width: 4 });
+        }
+        // 地中を進む敵：道の途中で潜り、しばらくして先から出てくる（潜っている間は攻撃できない）
+        const bw = e.def.burrow;
+        if (bw && !e.burrowed && !e.blockedBy && e.idx >= e.route.length * bw.at) {
+          e.burrowed = true; e.inTunnel = true;
+          this.tunnels.push({ e, t: bw.time, outIdx: Math.min(e.route.length - 1, Math.floor(e.route.length * bw.out)) });
+          this.fx.push({ type: 'burst', x: e.x, y: e.y, t: 0, dur: 0.4, color: '#a0602a' });
+          continue;
         }
         for (const u of this.units) {
           if (!u.melee || e.def.flying || e.passed.has(u.id)) continue;
@@ -1120,6 +1264,7 @@ window.TD = window.TD || {};
         }
         if (!e.blockedBy && e.idx >= e.route.length) {
           e.leaked = true;
+          if (this.stage.bossOnly) { if (e.def.boss) this.lives = 0; continue; }   // ボスを止めるだけ：雑魚は通ってもよい
           this.lives = Math.max(0, this.lives - (e.def.life || 1));
           this.fx.push({ type: 'flash', t: 0, dur: 0.35, color: 'rgba(255,60,60,' });
         }
@@ -1130,6 +1275,8 @@ window.TD = window.TD || {};
       for (const u of [...this.units]) {
         if (u.removed) continue;
         if (u.temp && (u.ttl -= dt) <= 0) { this.removeTemp(u); continue; }
+        if (u.escortObj) { this.moveEscort(u, dt); continue; }
+        if (u.crystalObj) continue;
         u.flash = Math.max(0, u.flash - dt);
         u.blocking = u.blocking.filter(e => !e.dead && e.blockedBy === u);
         if (u.poisonT > 0) {
@@ -1500,7 +1647,7 @@ window.TD = window.TD || {};
       e.manaFill.style.width = (this.mana % 1) * 100 + '%';
       e.manaText.textContent = Math.floor(this.mana);
       e.lives.textContent = `${this.lives}/${this.maxLives}`;
-      e.enemies.textContent = `${this.killed}/${this.totalEnemies}`;
+      e.enemies.textContent = this.stage.survive ? `あと${Math.max(0, Math.ceil(this.stage.survive - this.time))}秒` : `${this.killed}/${this.totalEnemies}`;
       if (this.menuUnit && !this.menuUnit.removed) {
         const hpEl = e.menu.querySelector('.um-hp');
         if (hpEl) hpEl.textContent = `HP ${Math.ceil(this.menuUnit.hp)} / ${this.menuUnit.maxHp}`;
@@ -1524,6 +1671,7 @@ window.TD = window.TD || {};
       if (sm) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); }
       g.setTransform(this.scale, 0, 0, this.scale, ox * this.scale, oy * this.scale);
       g.drawImage(this.bg, 0, 0, W, H);
+      this.drawGimmicks(g);
 
       if (this.selected) {
         for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
@@ -1575,6 +1723,24 @@ window.TD = window.TD || {};
 
     drawUnit(g, u) {
       const el = TD.ELEMENTS[u.def.element], t = performance.now() / 1000;
+      if (u.crystalObj || u.escortObj) {
+        const bar = (w) => { g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(u.x - w / 2, u.y + 16, w, 5); g.fillStyle = u.hp / u.maxHp > 0.35 ? '#7dffa0' : '#ff6b5a'; g.fillRect(u.x - w / 2 + 1, u.y + 17, (w - 2) * Math.max(0, u.hp / u.maxHp), 3); };
+        if (u.crystalObj) {   // 結界石
+          const k = 0.6 + Math.sin(t * 3) * 0.2;
+          g.fillStyle = `rgba(140,220,255,${0.25 * k})`; g.beginPath(); g.arc(u.x, u.y, 20, 0, Math.PI * 2); g.fill();
+          g.fillStyle = u.flash > 0 ? '#ffb0b0' : '#9be7ff'; g.strokeStyle = '#2a6a9a'; g.lineWidth = 1.5;
+          g.beginPath(); g.moveTo(u.x, u.y - 17); g.lineTo(u.x + 9, u.y - 2); g.lineTo(u.x, u.y + 13); g.lineTo(u.x - 9, u.y - 2); g.closePath(); g.fill(); g.stroke();
+          g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.moveTo(u.x - 2, u.y - 12); g.lineTo(u.x + 2, u.y - 4); g.lineTo(u.x - 3, u.y - 2); g.closePath(); g.fill();
+          bar(32); return;
+        }
+        // 避難の馬車
+        g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(u.x, u.y + 12, 16, 4, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = u.flash > 0 ? '#ffb0b0' : '#a8743a'; g.strokeStyle = '#4a2a10'; g.lineWidth = 1.5;
+        g.fillRect(u.x - 14, u.y - 8, 28, 16); g.strokeRect(u.x - 14, u.y - 8, 28, 16);
+        g.fillStyle = '#f2ecd8'; g.beginPath(); g.ellipse(u.x, u.y - 8, 14, 9, 0, Math.PI, 0); g.fill(); g.stroke();
+        g.fillStyle = '#2a1a0a'; for (const wx of [-9, 9]) { g.beginPath(); g.arc(u.x + wx, u.y + 9, 4, 0, Math.PI * 2); g.fill(); }
+        bar(32); return;
+      }
       if (u.temp) {   // 神の使徒：白い翼と金の光輪
         const fl = Math.sin(t * 6) * 0.3;
         g.fillStyle = u.flash > 0 ? '#ffb0b0' : 'rgba(255,255,250,.95)';

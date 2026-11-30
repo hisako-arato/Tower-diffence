@@ -6,6 +6,8 @@ window.TD = window.TD || {};
 (function () {
   const mapOf = id => TD.STAGES.find(s => s.id === id).map.slice();
   // 第4章（攻守反転）の地図は下から上へ向きを変えてあるので、元の向き（上から下へ）に戻して使う
+  // 聖域のマス（z）：置いたキャラの攻撃と射程が上がる
+  const sanctum = (map, cells) => map.map((r, y) => r.split('').map((c, x) => cells.some(([cx, cy]) => cx === x && cy === y) && c === '.' ? 'z' : c).join(''));
   const upright = id => TD.STAGES.find(s => s.id === id).map.slice().reverse();
 
   // ---------- 主ルートの印と、分岐の入口 ----------
@@ -39,7 +41,8 @@ window.TD = window.TD || {};
   TD.STAGES.push(
     // ===== 外伝 第3章 光の呼び声 =====
     G({ id: '外3-1', chapter: C3, name: '神の目覚め', after: 'Ⅱ2-5', maxR: 3, map: mapOf('1-4'),
-      brief: '神の姿に戻ったルミナと、駆けつけた王都の騎士団（★3の英雄）で、王都の外れを守ります。ルミナはどこにでも置けて、雷で敵すべてを打ちます。',
+      escort: { s: 0, start: 0.5, ahead: 3, hp: 5000, speed: 0.28, block: 2, name: '避難の馬車' },
+      brief: '王都の民を乗せた「避難の馬車」が、魔物に追われながら王都へ向かいます。馬車を拠点まで守り抜けば勝ち、壊されると負けです。馬車は、敵に足止めされている間は進めません。ルミナと★3の英雄で守りましょう。',
       waves: [
         { t: 3, e: 'echoGoblin', n: 6, gap: 1.0 }, { t: 14, e: 'echoWolf', n: 6, gap: 0.8 }, { t: 26, e: 'echoMage', n: 4, gap: 1.4 },
         { t: 38, e: 'echoKnight', n: 3, gap: 1.8 }, { t: 48, e: 'echoShade', n: 5, gap: 1.0 }, { t: 58, e: 'echoWolf', n: 8, gap: 0.6 },
@@ -56,8 +59,8 @@ window.TD = window.TD || {};
         { t: 3, e: 'echoWolf', n: 6, gap: 0.8 }, { t: 14, e: 'gargoyle', n: 2, gap: 3 }, { t: 22, e: 'echoMage', n: 5, gap: 1.2 },
         one('gb_leviath', 32, 0), { t: 36, e: 'echoKnight', n: 4, gap: 1.5 }, { t: 50, e: 'echoShade', n: 6, gap: 0.9 },
       ] }),
-    G({ id: '外3-4', chapter: C3, name: '星の導き', maxR: 5, ban: ['lydia'], theme: 'snow', map: mapOf('3-4'),
-      brief: 'カグラたち★5の英雄が合流しました（リディアはまだいません）。雪原の古い祠を狙う魔物の群れが、二つの拠点へ分かれて押し寄せます。',
+    G({ id: '外3-4', chapter: C3, name: '星の導き', maxR: 5, ban: ['lydia'], theme: 'snow', map: sanctum(mapOf('3-4'), [[2, 6], [6, 6]]),
+      brief: 'カグラたち★5の英雄が合流しました（リディアはまだいません）。雪原の古い祠には、光る「聖域」のマスがあります。聖域に置いたキャラは、攻撃（回復）が1.3倍、射程が1.2倍になります。三本の道が交差して三つの拠点へ向かいます。',
       waves: [
         { t: 3, e: 'echoWolf', n: 8, gap: 0.7 }, { t: 14, e: 'echoPlague', n: 3, gap: 1.6 }, { t: 24, e: 'gargoyle', n: 3, gap: 2.5 },
         { t: 34, e: 'echoKnight', n: 5, gap: 1.3 }, one('glaciesEcho', 44, 0), { t: 50, e: 'echoShade', n: 6, gap: 0.9 }, { t: 60, e: 'echoMage', n: 6, gap: 1.0 },
@@ -93,11 +96,13 @@ window.TD = window.TD || {};
         { t: 3, e: 'echoKnight', n: 4, gap: 1.4 }, { t: 14, e: 'lavaGolem', n: 2, gap: 3 }, { t: 22, e: 'echoMage', n: 6, gap: 1.0 },
         one('gb_astrea', 32, 0), { t: 34, e: 'echoKnight', n: 5, gap: 1.2 }, one('ignisEcho', 46, 0), { t: 54, e: 'echoWolf', n: 10, gap: 0.5 },
       ] }),
-    G({ id: '外4-5', chapter: C4, name: '天への階', theme: 'abyss', reward: 200, map: upright('Ⅱ4-5'),
-      brief: '神の座へ続く階を守ります。攻め手の将は英雄王リン。二つの道から、王の軍勢の総力が押し寄せます。',
+    G({ id: '外4-5', chapter: C4, name: '天への階', theme: 'abyss', reward: 200, map: upright('Ⅱ4-5'), survive: 100,
+      brief: '夜明けまで、神の座へ続く階を守り抜きます。王の軍勢は途切れることなく押し寄せます。100秒しのげば勝ちです（敵をすべて倒す必要はありません）。攻め手の将は英雄王リン。',
       waves: [
         { t: 3, e: 'echoWolf', n: 10, gap: 0.6, s: 'alt' }, { t: 14, e: 'echoKnight', n: 6, gap: 1.2, s: 'alt' }, one('g_leviath', 24, 0), one('g_argos', 26, 1),
         { t: 32, e: 'gargoyle', n: 4, gap: 2, s: 'alt' }, one('gb_rin', 44, 0), { t: 48, e: 'echoMage', n: 8, gap: 0.9, s: 'alt' }, one('vargEcho', 60, 1),
+        { t: 66, e: 'echoWolf', n: 12, gap: 0.5, s: 'alt' }, { t: 74, e: 'echoKnight', n: 6, gap: 1, s: 'alt' }, { t: 82, e: 'echoShade', n: 10, gap: 0.6, s: 'alt' },
+        { t: 90, e: 'echoPlague', n: 4, gap: 1.2, s: 'alt' }, { t: 94, e: 'echoWolf', n: 12, gap: 0.4, s: 'alt' },
       ] }),
   );
   // ===== 外伝 第5章 神の座（3段階・通しで戦う） =====
