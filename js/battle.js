@@ -648,6 +648,7 @@ window.TD = window.TD || {};
           this.fx.push({ type: 'ring', x: u.x, y: u.y, r0: 4, r1: s.radius * T * 0.7, t: 0, dur: 0.6, color: '#a77bff', width: 6 });
           break;
         case 'execute': {
+          this.duoLink(u);
           let tgt = u.blocking.find(e => !e.dead);
           if (!tgt) tgt = this.frontEnemy(u, d.range * T + T);
           if (tgt) {
@@ -667,6 +668,7 @@ window.TD = window.TD || {};
             this.pop(a.x, a.y - 22, `SP+${s.amount}`, '#ffe066', { size: 11 });
             this.fx.push({ type: 'ring', x: a.x, y: a.y, r0: 4, r1: 20, t: 0, dur: 0.5, color: '#ffe066' });
           }
+          this.duoLink(u);
           break;
         case 'explosion': {
           const inRange = alive.filter(e => dist(e, u) <= d.range * T);
@@ -736,6 +738,27 @@ window.TD = window.TD || {};
       }
       // 霧
       if (this.fogOn) { g.fillStyle = 'rgba(210,215,225,.22)'; g.fillRect(0, 0, W, H); }
+    }
+
+    // アカネとシズク（デュオ）：スキルが互いを助ける
+    //   アカネの一閃・疾風 → シズクのスキルゲージが半分たまる／シズクの肉まん配給 → アカネのHPが30%回復
+    duoLink(u) {
+      const du = u.def.unique;
+      if (!du || du.type !== 'duo' || !du.link || !this.cards.some(c => c.id === du.partner)) return;
+      const pc = this.cards.find(c => c.id === du.partner), p = pc && pc.unit;
+      if (!p || p.removed) return;
+      if (du.link === 'akane' && p.def.skill) {
+        const add = p.def.skill.sp / 2;
+        p.sp = Math.min(p.def.skill.sp, p.sp + add);
+        this.pop(p.x, p.y - 26, `連携！ SP+${Math.round(add)}`, '#ffe066', { size: 11 });
+        this.fx.push({ type: 'ring', x: p.x, y: p.y, r0: 4, r1: 24, t: 0, dur: 0.5, color: '#8affc0', width: 4 });
+      }
+      if (du.link === 'shizuku' && du.heal) {
+        const h = p.maxHp * du.heal;
+        p.hp = Math.min(p.maxHp, p.hp + h);
+        this.pop(p.x, p.y - 26, `肉まん！ +${Math.round(h)}`, '#7dffa0', { size: 11 });
+        this.fx.push({ type: 'ring', x: p.x, y: p.y, r0: 4, r1: 24, t: 0, dur: 0.5, color: '#ffb070', width: 4 });
+      }
     }
 
     // 護衛の馬車：足止めしている敵がいない間だけ進む

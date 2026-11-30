@@ -160,7 +160,8 @@ TD.CHARS = {
   },
   akane: {
     name: 'アカネ', title: '異界の剣道少女', rarity: 4, kind: 'tech', element: 'wind', role: 'sword',
-    unique: { name: '異界の剣気', type: 'duo', partner: 'shizuku', count: 2, atk: 0.2, desc: 'シズクと共に編成されている場合、アカネの攻撃+20%、攻撃が2体に当たるようになる' },
+    unique: { name: '異界の剣気', type: 'duo', partner: 'shizuku', count: 2, atk: 0.3, link: 'akane',
+              desc: 'シズクと共に編成されている場合、アカネの攻撃+30%、攻撃が2体に当たるようになる。さらに一閃・疾風を使うと、シズクのスキルゲージが半分たまる' },
     cost: 8, hp: 1198, atk: 152, def: 40, interval: 0.9, range: 1.6, block: 1, redeploy: 20,
     profile: '召喚の儀のはずみで、異世界の学校から呼ばれてしまった剣道部員。',
     skill: { name: '一閃・疾風', type: 'execute', sp: 15, mult: 6, mana: 6,
@@ -169,7 +170,8 @@ TD.CHARS = {
   },
   shizuku: {
     name: 'シズク', title: '腹ペコ弓道少女', rarity: 4, kind: 'tech', element: 'fire', role: 'archer',
-    unique: { name: '腹ペコの絆', type: 'duo', partner: 'akane', count: 2, atk: 0.2, desc: 'アカネと共に編成されている場合、シズクの攻撃+20%、攻撃が2体に当たるようになる' },
+    unique: { name: '腹ペコの絆', type: 'duo', partner: 'akane', count: 2, atk: 0.3, link: 'shizuku', heal: 0.3,
+              desc: 'アカネと共に編成されている場合、シズクの攻撃+30%、攻撃が2体に当たるようになる。さらに肉まん配給で、アカネのHPも30%回復する' },
     cost: 8, hp: 746, atk: 110, def: 13, interval: 1.0, range: 3.4, redeploy: 20,
     profile: 'アカネと一緒に異世界から呼ばれた弓道部員。肉まんがあれば戦える。',
     skill: { name: '肉まん配給', type: 'battery', sp: 20, amount: 10,
