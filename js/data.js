@@ -309,11 +309,11 @@ TD.CHARS = {
   },
   // ---------- 隠された英雄（★6・すべての欠片を集めた後、召喚の儀で1人だけ現れる） ----------
   kurena: {
-    name: 'クレア', title: '紅玉の魔女', rarity: 6, secret: true, element: 'fire', role: 'mage',
+    name: 'クレア', title: '時の魔女', rarity: 6, secret: true, element: 'fire', role: 'mage',
     cost: 22, hp: 2500, atk: 260, def: 70, interval: 1.9, range: 3.0, redeploy: 35,
     profile: '召喚陣のいちばん深い場所で眠っていた、正体不明の魔女。すべての欠片が集まった時、気まぐれに目を覚ました。',
     skill: { name: '時の魔女', type: 'timeRewind', sp: 40, ratio: 0.3, back: 5,
-             desc: '時を巻き戻す。配置中の味方全員のHPを30%回復し、敵の位置を5秒前に戻す（5秒前にまだ出てきていなかった敵は、出現口に戻る）' },
+             desc: '敵と味方の時を巻き戻す' },   // 効果：味方全員のHPを30%回復し、敵の位置を5秒前に戻す（5秒前にまだ出てきていなかった敵は、出現口に戻る）
     unique: { name: '紅玉の光線', type: 'beamShot', mult: 1, width: 0.6, desc: '通常攻撃が、敵を貫くビームになる（直線上の敵すべてに攻撃力100%）' },
     lines: { deploy: '……呼んだのは、あなた？ いいわ、少しだけ付き合ってあげる', skill: '時よ、巻き戻りなさい――' },
   },
