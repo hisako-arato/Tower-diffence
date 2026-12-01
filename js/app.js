@@ -665,7 +665,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
 
   $('#btn-speed').addEventListener('click', () => {
     if (!battle) return;
-    battle.speed = battle.speed === 1 ? 2 : 1;
+    battle.speed = battle.speed >= 3 ? 1 : battle.speed + 1;   // x1 → x2 → x3 → x1
     $('#btn-speed').textContent = `▶ x${battle.speed}`;
   });
   $('#btn-pause').addEventListener('click', () => {
@@ -1076,8 +1076,8 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
 
   // ---------- 古代の英雄（英雄王リン） ----------
   // 欠片を加える（本来の力を取り戻すのは召喚の儀で選んだ時）。100個集め終えたら、それ以上は手に入らない
-  function gainAncient(n) {
-    const A = TD.ANCIENT, a = save.ancient, before = a.frags, max = A.need[A.need.length - 1];
+  function gainAncient(n, already = 0) {   // already：召喚の儀ですでに加えた数（知らせを出すためだけに使う）
+    const A = TD.ANCIENT, a = save.ancient, before = a.frags - already, max = A.need[A.need.length - 1];
     // 集め終わったら、それ以上は手に入らない
     n = Math.max(0, Math.min(n, max - before));
     a.frags += n;
@@ -1172,16 +1172,21 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
       `<div class="bn-name">${esc(bn.name)}</div>` +
       `<div class="bn-desc">${esc(bn.desc)}</div>` +
       (bn.pickup.length ? `<div class="bn-pick">${bn.pickup.map(id => `PICK UP ★5 ${TD.CHARS[id].title} ${TD.CHARS[id].name}`).join('')}</div>` : '');
-    const left = TD.Gacha.fragmentsLeft(save), total = TD.Gacha.fragmentsLeft({ owned: [], chars: {} });
+    const left = TD.Gacha.fragmentsLeft(save), total = TD.Gacha.fragmentsLeft({ owned: [], chars: {} }), phase = TD.Gacha.phase(save);
     const one = $('#btn-pull1'), ten = $('#btn-pull10');
-    if (left <= 0) {
+    if (phase === 'ancient') {
+      $('#summon-info').innerHTML = `<b>英雄の欠片はすべて集まりました</b><span>召喚陣から、古代の英雄の欠片が1つずつ呼び寄せられます（あと${TD.Gacha.ancientLeft(save)}個）</span>`;
+    } else if (phase === 'secret') {
+      $('#summon-info').innerHTML = `<b>すべての欠片が集まりました</b><span>……召喚陣の奥で、何かが目覚めようとしている</span>`;
+    } else if (phase === 'done') {
       $('#summon-info').innerHTML = `<b>すべての英雄の欠片が集まりました</b><span>召喚陣は静かに眠っています。新たな英雄の訪れを待ちましょう</span>`;
     } else {
       $('#summon-info').innerHTML = `まだ眠る英雄の欠片 <b>${left}</b><small> / ${total}</small><span>10回召喚では、★4以上の英雄の欠片が必ず1つ呼び寄せられます</span>`;
     }
     renderAncient();
     one.innerHTML = `1回召喚<small><i class="gem"></i>${TD.GACHA.single}</small>`;
-    ten.innerHTML = left > 0 && left < 10 ? `10回召喚<small>欠片が足りません</small>` : `10回召喚<small><i class="gem"></i>${TD.GACHA.ten}</small>`;
+    const rest = TD.Gacha.remaining(save);
+    ten.innerHTML = rest > 0 && rest < 10 ? `10回召喚<small>欠片が足りません</small>` : `10回召喚<small><i class="gem"></i>${TD.GACHA.ten}</small>`;
     one.disabled = !TD.Gacha.canPull(save, 1).ok;
     ten.disabled = !TD.Gacha.canPull(save, 10).ok;
   }
@@ -1261,11 +1266,14 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
     const chk = TD.Gacha.canPull(save, n);
     if (!chk.ok) {
       alertBox(chk.reason === 'complete' ? 'すべての英雄の欠片が集まっています。もう召喚はできません'
-        : chk.reason === 'few' ? `まだ眠る英雄の欠片が${TD.Gacha.fragmentsLeft(save)}つしかないため、10回召喚はできません`
+        : chk.reason === 'few' ? `まだ眠る欠片が${TD.Gacha.remaining(save)}つしかないため、10回召喚はできません`
         : '魔晶石が足りません。ステージやミッションで集めましょう');
       return;
     }
     const results = TD.Gacha.pull(save, bn, n);
+    // 古代の英雄の欠片が既定の数に届いたら知らせる（召喚の儀からリンを呼べる・力を取り戻せる）
+    const an = results.filter(r => r.ancient).length;
+    if (an) { const g = gainAncient(0, an); if (g.note) setTimeout(() => toast(g.note), 2600); }
     TD.Live.track(save, 'pulls', n);
     persist();
     playSummon(results);
@@ -1287,9 +1295,10 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
       fx.classList.add('reveal');
       const box = fx.querySelector('.sf-results');
       box.innerHTML = results.map((r, i) => {
+        if (r.ancient) return `<div class="sf-card r5 ancient" style="animation-delay:${results.length === 1 ? 0 : i * 0.12}s"><i class="ancient-frag big"></i><em class="lbup">欠片+1</em><div class="sf-name">古代の欠片</div><small>${r.total}/${TD.ANCIENT.need[TD.ANCIENT.need.length - 1]}</small></div>`;
         if (!r.id) return `<div class="sf-card r${r.rarity}" style="animation-delay:${results.length === 1 ? 0 : i * 0.12}s"><i class="gem big"></i><em class="conv">魔晶石+${r.converted}</em><div class="sf-name">魔晶石</div>${TD.starsHTML(r.rarity, 0)}</div>`;
         const d = TD.CHARS[r.id];
-        const tag = r.isNew ? '<em class="new">新たな英雄</em>' : r.limitBreak ? `<em class="lbup">顕現${r.limitBreak}</em>` : `<em class="conv">魔晶石+${r.converted}</em>`;
+        const tag = r.secret ? '<em class="new">隠された英雄</em>' : r.isNew ? '<em class="new">新たな英雄</em>' : r.limitBreak ? `<em class="lbup">顕現${r.limitBreak}</em>` : `<em class="conv">魔晶石+${r.converted}</em>`;
         return `<div class="sf-card r${r.rarity}" style="animation-delay:${results.length === 1 ? 0 : i * 0.12}s">` +
           `${results.length === 1 ? TD.fullArtHTML(r.id) : TD.portraitHTML(r.id, true)}${tag}<div class="sf-name">${d.name}</div>${TD.starsHTML(r.rarity, 0)}` +
           (results.length === 1 ? `<div class="sf-title">${d.title}</div><div class="sf-line">「${d.lines.deploy}」</div>` : '') + `</div>`;

@@ -9,7 +9,7 @@ window.TD = window.TD || {};
 
 TD.Gacha = {
   pool(rarity) {
-    return Object.keys(TD.CHARS).filter(id => TD.CHARS[id].rarity === rarity && !TD.CHARS[id].eventOnly);
+    return Object.keys(TD.CHARS).filter(id => TD.CHARS[id].rarity === rarity && !TD.CHARS[id].eventOnly && !TD.CHARS[id].secret);
   },
 
   // その英雄の欠片がすべて集まったか（限界突破が最大）
@@ -28,7 +28,7 @@ TD.Gacha = {
   },
   // 全体でまだ集まっていない欠片の数（これが0なら召喚できない）
   fragmentsLeft(save) {
-    return Object.keys(TD.CHARS).filter(id => !TD.CHARS[id].eventOnly && !TD.CHARS[id].ancient && !TD.CHARS[id].dark && !TD.CHARS[id].gaiden).reduce((a, id) => a + this.fragmentsLeftOf(save, id), 0);
+    return Object.keys(TD.CHARS).filter(id => !TD.CHARS[id].eventOnly && !TD.CHARS[id].ancient && !TD.CHARS[id].dark && !TD.CHARS[id].gaiden && !TD.CHARS[id].secret).reduce((a, id) => a + this.fragmentsLeftOf(save, id), 0);
   },
 
   // 欠片が残っているレアリティだけで、出やすさを分け直す
@@ -66,9 +66,24 @@ TD.Gacha = {
     return ids.length ? ids[Math.floor(Math.random() * ids.length)] : null;
   },
 
+  // 英雄の欠片がすべて出た後は、古代の英雄（リン）の欠片が1つずつ出る。それも出きったら、隠された英雄が1人だけ出る
+  ancientLeft(save) {
+    const max = TD.ANCIENT.need[TD.ANCIENT.need.length - 1];
+    return Math.max(0, max - ((save.ancient && save.ancient.frags) || 0));
+  },
+  secretLeft(save) {
+    const id = TD.SECRET_HERO;
+    return id && TD.CHARS[id] && !(save.owned || []).includes(id) ? 1 : 0;
+  },
+  // 今の召喚で何が出るか：hero（英雄の欠片）→ ancient（古代の英雄の欠片）→ secret（隠された英雄）→ done
+  phase(save) {
+    return this.fragmentsLeft(save) > 0 ? 'hero' : this.ancientLeft(save) > 0 ? 'ancient' : this.secretLeft(save) > 0 ? 'secret' : 'done';
+  },
+  remaining(save) { return this.fragmentsLeft(save) + this.ancientLeft(save) + this.secretLeft(save); },
+
   // 召喚できるか。できない場合は理由を返す
   canPull(save, n) {
-    const G = TD.GACHA, cost = n === 10 ? G.ten : G.single * n, left = this.fragmentsLeft(save);
+    const G = TD.GACHA, cost = n === 10 ? G.ten : G.single * n, left = this.remaining(save);
     if (left <= 0) return { ok: false, reason: 'complete' };
     if (left < n) return { ok: false, reason: 'few' };
     if (save.stones < cost) return { ok: false, reason: 'stones' };
@@ -82,6 +97,21 @@ TD.Gacha = {
     save.stones -= chk.cost;
     const results = [];
     for (let i = 0; i < n; i++) {
+      const ph = this.phase(save);
+      if (ph === 'ancient') {   // 古代の英雄の欠片を1つ
+        save.totalPulls++;
+        save.ancient = save.ancient || { frags: 0 };
+        save.ancient.frags++;
+        results.push({ ancient: 1, rarity: 6, total: save.ancient.frags });
+        continue;
+      }
+      if (ph === 'secret') {    // 隠された英雄
+        save.totalPulls++;
+        const r = this.grant(save, TD.SECRET_HERO);
+        r.secret = true;
+        results.push(r);
+        continue;
+      }
       // 10回召喚では、★4以上の欠片が必ず1つ含まれる（★4以上の欠片が残っていれば）
       const needHigh = n === 10 && i === 9 && !results.some(r => r.rarity >= 4);
       const rarity = this.rollRarity(save, needHigh ? 4 : 0);
@@ -111,3 +141,8 @@ TD.Gacha = {
     return res;
   },
 };
+
+// 隠された英雄：すべての欠片（英雄・古代の英雄）を集めた後、召喚の儀で1人だけ現れる。
+// キャラを作ったら、そのキャラID（TD.CHARS のキー）をここに入れる。null の間は何も出ない。
+// キャラには secret: true を付けると、召喚の確率表や通常の召喚に出なくなる。
+TD.SECRET_HERO = null;

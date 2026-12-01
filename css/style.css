@@ -1026,3 +1026,8 @@ button.currency { color: inherit; font-family: inherit; cursor: pointer; }
 .res-bexp .rb-item .pt i { display: none; }
 .res-bexp .rb-item.up small { color: #7dffa0; font-weight: 900; }
 .res-bexp .rb-item b { font-size: 11px; }
+.sf-results { min-width: 0; }
+.sf-results > .sf-card { min-width: 0; }
+.sf-card .ancient-frag.big { display: block; width: 24px; height: 24px; margin: 14px auto 10px; }
+.sf-results.single .sf-card .ancient-frag.big { width: 60px; height: 60px; margin: 30px auto 24px; }
+.sf-card.ancient small { font-size: 10px; color: #d8c0ff; }
