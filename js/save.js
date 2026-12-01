@@ -40,6 +40,8 @@ TD.Save = {
       // シルフィナはゲームから外した：持っていても、所持・育成状態・編成から取り除く
       ['owned', 'party', 'party2', 'party3', 'revGenerals'].forEach(k => { if (Array.isArray(s[k])) s[k] = s[k].filter(id => id !== 'sylphina'); });
       if (s.chars) delete s.chars.sylphina;
+      // 隠された英雄（クレナ）は、最初から本来の力を取り戻している
+      if (s.chars && s.chars.kurena) s.chars.kurena.lb = 4;
     }
     const out = Object.assign(d, s);
     out.owned = (out.owned || []).filter(id => TD.CHARS[id]);

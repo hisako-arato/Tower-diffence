@@ -108,6 +108,7 @@ TD.Gacha = {
       if (ph === 'secret') {    // 隠された英雄
         save.totalPulls++;
         const r = this.grant(save, TD.SECRET_HERO);
+        save.chars[TD.SECRET_HERO].lb = TD.GROWTH.maxLB;   // 隠された英雄は、最初から本来の力を取り戻している（Lv60まで上げられる）
         r.secret = true;
         results.push(r);
         continue;
