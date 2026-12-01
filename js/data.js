@@ -307,6 +307,15 @@ TD.CHARS = {
              desc: '先頭の敵の前の道に「神の使徒」を4体召喚する。使徒は敵を足止めして戦い、20秒で消える' },
     lines: { deploy: 'わたしが、皆さんを守ります', skill: '来たれ、神の使徒たち――' },
   },
+  // ---------- 隠された英雄（★6・すべての欠片を集めた後、召喚の儀で1人だけ現れる） ----------
+  kurena: {
+    name: 'クレナ', title: '紅玉の魔女', rarity: 6, secret: true, element: 'fire', role: 'mage',
+    cost: 22, hp: 2500, atk: 260, def: 70, interval: 1.9, range: 3.0, redeploy: 35,
+    profile: '召喚陣のいちばん深い場所で眠っていた、正体不明の魔女。すべての欠片が集まった時、気まぐれに目を覚ました。',
+    passive: { name: '紅玉の祝福', type: 'regen', ratio: 0.015, desc: '配置中の味方全員のHPを、毎秒最大HPの1.5%回復する' },
+    unique: { name: '紅玉の光線', type: 'beamShot', mult: 1, width: 0.6, desc: '通常攻撃が、敵を貫くビームになる（直線上の敵すべてに攻撃力100%）' },
+    lines: { deploy: '……呼んだのは、あなた？ いいわ、少しだけ付き合ってあげる', skill: '燃えなさい、紅玉の光に' },
+  },
   ciel: {
     name: 'シエル', title: '王城の星詠みメイド', rarity: 4, kind: 'tech', eventOnly: true, element: 'light', role: 'mage',
     cost: 13, hp: 902, atk: 132, def: 15, interval: 1.9, range: 2.8, splash: 0.9, redeploy: 30,

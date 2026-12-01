@@ -21,6 +21,7 @@ TD.CUSTOM_ART = {
   // 第二部の登場人物（まだ英雄としては登場しない。ストーリーの立ち絵に使う）
   lumina_god: { src: 'assets/chars/lumina_god.webp', ratio: 0.989, face: [0.49, 0.15, 0.12] },
   noel:       { src: 'assets/chars/noel.webp',       ratio: 1.081, face: [0.48, 0.09, 0.14] },
+  kurena:     { src: 'assets/chars/kurena.webp',     ratio: 0.988, face: [0.49, 0.14, 0.2] },
   astrea:     { src: 'assets/chars/astrea.webp',     ratio: 1.475, face: [0.57, 0.11, 0.16] },
   argos:      { src: 'assets/chars/argos.webp',      ratio: 1.021, face: [0.49, 0.15, 0.11] },
   leviath:    { src: 'assets/chars/leviath.webp',    ratio: 1.36,  face: [0.47, 0.17, 0.14] },

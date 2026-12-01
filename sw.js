@@ -1,6 +1,6 @@
 // オフライン対応用サービスワーカー
 // ファイルを更新したら VERSION を上げると、古いキャッシュが入れ替わる。
-const VERSION = 'v13.9.0';
+const VERSION = 'v13.9.1';
 const CACHE = 'kekkai-' + VERSION;
 const ASSETS = [
   './',
@@ -38,6 +38,7 @@ const ASSETS = [
   './assets/chars/verumina.webp',
   './assets/chars/leviath.webp',
   './assets/chars/noel.webp',
+  './assets/chars/kurena.webp',
   './assets/chars/ordra.webp',
   './assets/chars/lydia.webp',
   './assets/chars/soyo.webp',
