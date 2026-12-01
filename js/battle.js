@@ -603,6 +603,29 @@ window.TD = window.TD || {};
         case 'meteor':   // 一定時間、フィールドにランダムに隕石を降らせる
           this.showers.push({ src: u, s, t: 0, next: 0.2, burst: star5 ? { src: u, total: 0, n: 0 } : null });
           break;
+        case 'timeRewind': {   // クレア「時の魔女」：味方を回復し、敵の位置を数秒前に戻す
+          for (const a of this.units) {
+            const h = a.maxHp * s.ratio; a.hp = Math.min(a.maxHp, a.hp + h);
+            this.pop(a.x, a.y - 18, '+' + Math.round(h), '#7dffa0', { size: 11 });
+          }
+          const when = this.time - s.back;
+          for (const e of alive) {
+            if (e.inTunnel) continue;
+            if (e.blockedBy) { const b = e.blockedBy; b.blocking = b.blocking.filter(x => x !== e); e.blockedBy = null; }
+            this.fx.push({ type: 'ring', x: e.x, y: e.y, r0: 14, r1: 2, t: 0, dur: 0.4, color: '#c8a0ff', width: 3 });
+            let p = null;
+            if (e.born > when || !e.hist || !e.hist.length) p = { x: e.route[0].x, y: e.route[0].y, idx: 1 };   // まだ出てきていなかった敵は出現口へ
+            else { p = e.hist[0]; for (const h of e.hist) if (h.t <= when) p = h; }
+            e.x = p.x; e.y = p.y; e.idx = p.idx; e.passed.clear(); e.warped = false;
+            if (e.def.offPath) e.d0 = null;
+            e.hist = e.hist ? e.hist.filter(h => h.t <= when) : [];
+            this.fx.push({ type: 'ring', x: e.x, y: e.y, r0: 2, r1: 16, t: 0, dur: 0.4, color: '#c8a0ff', width: 3 });
+          }
+          this.fx.push({ type: 'flash', t: 0, dur: 0.6, color: 'rgba(150,100,255,' });
+          this.fx.push({ type: 'ring', x: u.x, y: u.y, r0: 10, r1: Math.hypot(W, H), t: 0, dur: 0.8, color: '#e0c8ff', width: 6 });
+          this.toast('時が巻き戻った……！');
+          break;
+        }
         case 'apostles': {   // ルミナ：先頭の敵の前の道に、神の使徒を召喚する（足止めして戦い、しばらくで消える）
           const spots = this.apostleSpots(s.count);
           const ad = { name: '神の使徒', element: 'light', role: 'shield', rarity: 0, hp: Math.round(u.maxHp * s.hpRatio), atk: Math.round(this.atkOf(u) * s.atkRatio),
@@ -1101,7 +1124,7 @@ window.TD = window.TD || {};
       const hp = Math.round(def.hp * this.stage.hpScale);
       const e = {
         def, route, idx: 1, x: route[0].x, y: route[0].y, hp, maxHp: hp, atk: def.atk * this.stage.hpScale,
-        size: def.size, cd: def.interval, blockedBy: null, passed: new Set(), frozen: 0, slowT: 0, flash: 0, walk: Math.random() * 6, si: s || 0,
+        size: def.size, cd: def.interval, blockedBy: null, passed: new Set(), frozen: 0, slowT: 0, flash: 0, walk: Math.random() * 6, si: s || 0, born: this.time, hist: [],
       };
       this.enemies.push(e);
       if (def.boss) {
@@ -1113,6 +1136,12 @@ window.TD = window.TD || {};
     updateEnemies(dt) {
       for (const e of this.enemies) {
         if (e.dead) continue;
+        // 位置の記録（クレア「時の魔女」で巻き戻すため。0.25秒ごと・6秒ぶん）
+        if (!e.hist) e.hist = [];
+        if (!e.hist.length || this.time - e.hist[e.hist.length - 1].t >= 0.25) {
+          e.hist.push({ t: this.time, x: e.x, y: e.y, idx: e.idx });
+          while (e.hist.length && this.time - e.hist[0].t > 6) e.hist.shift();
+        }
         e.flash = Math.max(0, e.flash - dt);
         if (e.defDownT > 0) e.defDownT -= dt;
         if (e.slowShotT > 0) e.slowShotT -= dt;
