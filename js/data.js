@@ -309,7 +309,7 @@ TD.CHARS = {
   },
   // ---------- 隠された英雄（★6・すべての欠片を集めた後、召喚の儀で1人だけ現れる） ----------
   kurena: {
-    name: 'クレナ', title: '紅玉の魔女', rarity: 6, secret: true, element: 'fire', role: 'mage',
+    name: 'クレア', title: '紅玉の魔女', rarity: 6, secret: true, element: 'fire', role: 'mage',
     cost: 22, hp: 2500, atk: 260, def: 70, interval: 1.9, range: 3.0, redeploy: 35,
     profile: '召喚陣のいちばん深い場所で眠っていた、正体不明の魔女。すべての欠片が集まった時、気まぐれに目を覚ました。',
     passive: { name: '紅玉の祝福', type: 'regen', ratio: 0.015, desc: '配置中の味方全員のHPを、毎秒最大HPの1.5%回復する' },

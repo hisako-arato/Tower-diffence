@@ -1295,7 +1295,7 @@ window.TD = window.TD || {};
     }
 
     updateUnits(dt) {
-      // クレナ「紅玉の祝福」：配置中の味方全員のHPを毎秒回復（重ねがけしない・一番大きいもの）
+      // クレア「紅玉の祝福」：配置中の味方全員のHPを毎秒回復（重ねがけしない・一番大きいもの）
       let regen = 0;
       for (const o of this.units) { const p = this.pas(o, 'regen'); if (p) regen = Math.max(regen, p.ratio); }
       for (const u of [...this.units]) {
@@ -1389,7 +1389,7 @@ window.TD = window.TD || {};
           targets.push(...extra.slice(0, mp.count - 1));
         }
         // シエル：クロエと共に編成されていると、3回に1回の攻撃がビームになる
-        // クレナ「紅玉の光線」：通常攻撃がビームになり、直線上の敵すべてを貫く
+        // クレア「紅玉の光線」：通常攻撃がビームになり、直線上の敵すべてを貫く
         if (du && du.type === 'beamShot') { this.unitBeam(u, target, du); continue; }
         const db = du && du.type === 'duoBeam' && this.cards.some(c => c.id === du.partner) ? du : null;
         if (db && (u.beamN = (u.beamN || 0) + 1) % db.every === 0) { this.unitBeam(u, target, db); continue; }

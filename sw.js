@@ -1,6 +1,6 @@
 // オフライン対応用サービスワーカー
 // ファイルを更新したら VERSION を上げると、古いキャッシュが入れ替わる。
-const VERSION = 'v13.9.2';
+const VERSION = 'v13.9.3';
 const CACHE = 'kekkai-' + VERSION;
 const ASSETS = [
   './',
