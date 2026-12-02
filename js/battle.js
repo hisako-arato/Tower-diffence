@@ -847,7 +847,9 @@ window.TD = window.TD || {};
     // ---------- ステータス ----------
     // 常時スキル
     pas(u, type) { const p = u.def.passive; return p && p.type === type ? p : null; }
-    rangeOf(u) { const p = this.pas(u, 'range'); return u.def.range * (p ? p.mult : 1) * (this.blizzardT > 0 ? this.blizzardMult : 1) * (this.grid[u.cy] && this.grid[u.cy][u.cx] === 'z' ? 1.2 : 1); }   // 聖域：射程1.2倍   // blizzard：グラキエスの吹雪
+    rangeOf(u) {
+      if (u.def.unique && u.def.unique.fullRange) return Math.hypot(COLS, ROWS);   // クレア：ビームは画面いっぱいに届く
+      const p = this.pas(u, 'range'); return u.def.range * (p ? p.mult : 1) * (this.blizzardT > 0 ? this.blizzardMult : 1) * (this.grid[u.cy] && this.grid[u.cy][u.cx] === 'z' ? 1.2 : 1); }   // 聖域：射程1.2倍   // blizzard：グラキエスの吹雪
     splashOf(u) { const p = this.pas(u, 'splash'); return u.def.splash ? u.def.splash * (p ? p.mult : 1) : 0; }
     atkOf(u) {
       let a = u.def.atk * (u.buff && u.buff.atk ? u.buff.atk : 1) * (u.atkUpT > 0 ? u.atkUpMult : 1);

@@ -314,8 +314,8 @@ TD.CHARS = {
     profile: '召喚陣のいちばん深い場所で眠っていた、正体不明の魔女。すべての欠片が集まった時、気まぐれに目を覚ました。',
     skill: { name: '時の魔女', type: 'timeRewind', sp: 35, ratio: 0.4, back: 5, stop: 2,
              desc: '敵と味方の時を巻き戻す' },   // 効果：味方全員のHPを40%回復し、敵の位置を5秒前に戻して2秒間止める（5秒前にまだ出てきていなかった敵は、出現口に戻る）
-    unique: { name: '紅玉の光線', type: 'beamShot', mult: 1.3, width: 0.8, every: 3, bigMult: 2, color: '#ff6a4a',
-              desc: '通常攻撃が、敵を貫くビームになる（直線上の敵すべてに攻撃力130%）。3回に1回は、太さとダメージが2倍の「紅玉の大光線」になる' },
+    unique: { name: '紅玉の光線', type: 'beamShot', mult: 1.3, width: 0.8, every: 3, bigMult: 2, color: '#ff6a4a', fullRange: true,
+              desc: '通常攻撃が、画面のどこにいる敵にも届くビームになる（直線上の敵すべてに攻撃力130%）。3回に1回は、太さとダメージが2倍の「紅玉の大光線」になる' },
     lines: { deploy: '……呼んだのは、あなた？ いいわ、少しだけ付き合ってあげる', skill: '時よ、巻き戻りなさい――' },
   },
   ciel: {
