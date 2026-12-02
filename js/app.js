@@ -247,6 +247,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
   function storyUnlockHint(id) {
     if (id === 'rin-join') return '古代の英雄を召喚すると解放';
     if (id.startsWith('rin-awaken-')) return `リンが本来の力を取り戻すと解放（顕現${id.slice(-1)}）`;
+    if (id.startsWith('secret-')) return `召喚の儀で、時の欠片を${id.slice(7)}個集めると解放`;
     if (id.startsWith('event-')) return 'クエスト＞イベントから見られます（開催期間中）';
     const [a, b, kind] = id.split('-');
     if (kind && kind[0] === 'p' && kind !== 'pre' && kind !== 'post') return `ステージ${a}-${b}の戦いの途中で解放`;
@@ -1103,6 +1104,21 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
     const w = $('#ancient-panel [data-awaken]');
     if (w) w.onclick = awakenAncient;
   }
+  // 隠された英雄：時の欠片の進み具合（リンの欠片を集め終えてから表示。正体は手に入れるまで影絵）
+  function renderSecret() {
+    const id = TD.SECRET_HERO, box = $('#secret-panel');
+    if (!box) return;
+    const f = Math.min(save.secretFrags || 0, TD.SECRET_NEED), have = id && owns(id);
+    if (!id || !TD.CHARS[id] || (!have && TD.Gacha.phase(save) !== 'secret')) { box.hidden = true; return; }
+    const d = TD.CHARS[id];
+    box.hidden = false;
+    box.classList.toggle('unknown', !have);   // 手に入れるまでは職業も伏せる
+    box.innerHTML = `<div class="an-face">${TD.portraitHTML(id, false, !have)}</div>` +
+      `<div class="an-body"><div class="an-title">${have ? `${esc(d.title)} ${esc(d.name)}` : '？？？'}<small>${have ? '本来の力をすべて取り戻している' : '召喚陣の奥で眠る者'}</small></div>` +
+      `<div class="an-bar time"><i style="width:${f / TD.SECRET_NEED * 100}%"></i>${TD.SECRET_VOICES.map(x => `<em style="left:${x / TD.SECRET_NEED * 100}%"></em>`).join('')}</div>` +
+      `<div class="an-sub">時の欠片 <b>${f}</b> / ${TD.SECRET_NEED}${have ? '・すべて集まりました' : ''}</div></div>`;
+  }
+
   // 第一部 第4章を終えてもリンがいなければ、物語の流れで強制的に召喚される（欠片の数に関係なく）
   function checkForcedRin(next) {
     const id = TD.ANCIENT.hero;
@@ -1177,13 +1193,14 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
     if (phase === 'ancient') {
       $('#summon-info').innerHTML = `<b>英雄の欠片はすべて集まりました</b><span>召喚陣から、古代の英雄の欠片が1つずつ呼び寄せられます（あと${TD.Gacha.ancientLeft(save)}個）</span>`;
     } else if (phase === 'secret') {
-      $('#summon-info').innerHTML = `<b>すべての欠片が集まりました</b><span>……召喚陣の奥で、何かが目覚めようとしている</span>`;
+      $('#summon-info').innerHTML = `<b>すべての欠片が集まりました</b><span>……召喚陣の奥で、時がほどけていく。1回の召喚につき、時の欠片が1つ呼び寄せられます（あと${TD.Gacha.secretLeft(save)}個）</span>`;
     } else if (phase === 'done') {
       $('#summon-info').innerHTML = `<b>すべての英雄の欠片が集まりました</b><span>召喚陣は静かに眠っています。新たな英雄の訪れを待ちましょう</span>`;
     } else {
       $('#summon-info').innerHTML = `まだ眠る英雄の欠片 <b>${left}</b><small> / ${total}</small><span>10回召喚では、★4以上の英雄の欠片が必ず1つ呼び寄せられます</span>`;
     }
     renderAncient();
+    renderSecret();
     one.innerHTML = `1回召喚<small><i class="gem"></i>${TD.GACHA.single}</small>`;
     const rest = TD.Gacha.remaining(save);
     ten.innerHTML = rest > 0 && rest < 10 ? `10回召喚<small>欠片が足りません</small>` : `10回召喚<small><i class="gem"></i>${TD.GACHA.ten}</small>`;
@@ -1274,11 +1291,15 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
     // 古代の英雄の欠片が既定の数に届いたら知らせる（召喚の儀からリンを呼べる・力を取り戻せる）
     const an = results.filter(r => r.ancient).length;
     if (an) { const g = gainAncient(0, an); if (g.note) setTimeout(() => toast(g.note), 2600); }
+    // 時の欠片：30・60・90個に届いたら声だけのストーリー、100個（クレア加入）ならその場面を、結果を閉じた後に流す
+    const tf = results.filter(r => r.timeFrag || r.secret).length, now = save.secretFrags || 0, before = now - tf;
+    summonAfter = tf ? [...TD.SECRET_VOICES, TD.SECRET_NEED].filter(x => before < x && now >= x).map(x => 'secret-' + x).filter(sid => !save.story[sid]) : [];
     TD.Live.track(save, 'pulls', n);
     persist();
     playSummon(results);
   }
 
+  let summonAfter = [];   // 召喚の結果を閉じた後に流すストーリー
   function playSummon(results) {
     const fx = $('#summon-fx'), top = Math.max(...results.map(r => r.rarity));
     let phase = 0, timers = [];
@@ -1295,6 +1316,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
       fx.classList.add('reveal');
       const box = fx.querySelector('.sf-results');
       box.innerHTML = results.map((r, i) => {
+        if (r.timeFrag) return `<div class="sf-card r5 ancient time" style="animation-delay:${results.length === 1 ? 0 : i * 0.12}s"><i class="time-frag big"></i><em class="lbup">欠片+1</em><div class="sf-name">時の欠片</div><small>${r.total}/${TD.SECRET_NEED}</small></div>`;
         if (r.ancient) return `<div class="sf-card r5 ancient" style="animation-delay:${results.length === 1 ? 0 : i * 0.12}s"><i class="ancient-frag big"></i><em class="lbup">欠片+1</em><div class="sf-name">古代の欠片</div><small>${r.total}/${TD.ANCIENT.need[TD.ANCIENT.need.length - 1]}</small></div>`;
         if (!r.id) return `<div class="sf-card r${r.rarity}" style="animation-delay:${results.length === 1 ? 0 : i * 0.12}s"><i class="gem big"></i><em class="conv">魔晶石+${r.converted}</em><div class="sf-name">魔晶石</div>${TD.starsHTML(r.rarity, 0)}</div>`;
         const d = TD.CHARS[r.id];
@@ -1309,7 +1331,12 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
         btns.className = 'sf-btns';
         btns.innerHTML = `<button class="btn ghost" data-act="close">OK</button>`;
         fx.appendChild(btns);
-        btns.querySelector('[data-act=close]').onclick = ev => { ev.stopPropagation(); fx.className = 'summon-fx'; fx.innerHTML = ''; renderSummon(); };
+        btns.querySelector('[data-act=close]').onclick = ev => {
+          ev.stopPropagation(); fx.className = 'summon-fx'; fx.innerHTML = ''; renderSummon();
+          const list = summonAfter; summonAfter = [];
+          const next = () => { const sid = list.shift(); if (sid) playStory(sid, next); else renderSummon(); };
+          next();
+        };
         phase = 2;
       }, results.length === 1 ? 500 : 1500);
     };

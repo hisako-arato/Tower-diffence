@@ -1031,3 +1031,11 @@ button.currency { color: inherit; font-family: inherit; cursor: pointer; }
 .sf-card .ancient-frag.big { display: block; width: 24px; height: 24px; margin: 14px auto 10px; }
 .sf-results.single .sf-card .ancient-frag.big { width: 60px; height: 60px; margin: 30px auto 24px; }
 .sf-card.ancient small { font-size: 10px; color: #d8c0ff; }
+/* 時の欠片（隠された英雄） */
+.secret-panel { border-color: #a83a3a; background: linear-gradient(90deg, rgba(110, 20, 30, .6), rgba(30, 8, 12, .6)); }
+.secret-panel[hidden] { display: none; }
+.an-bar.time i { background: linear-gradient(90deg, #ff9a6a, #ff4a5a); }
+.time-frag { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ffe0c0, #ff5a4a 55%, #6a1010); box-shadow: 0 0 8px #ff5a4a; position: relative; }
+.time-frag::after { content: ''; position: absolute; left: 50%; top: 18%; width: 1.5px; height: 34%; background: #fff; transform-origin: bottom; transform: translateX(-50%) rotate(-30deg); }
+.sf-card .time-frag.big { display: block; width: 26px; height: 26px; margin: 13px auto 10px; }
+.secret-panel.unknown .pt i { display: none; }

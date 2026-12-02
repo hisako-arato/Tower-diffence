@@ -617,6 +617,7 @@ window.TD = window.TD || {};
             if (e.born > when || !e.hist || !e.hist.length) p = { x: e.route[0].x, y: e.route[0].y, idx: 1 };   // まだ出てきていなかった敵は出現口へ
             else { p = e.hist[0]; for (const h of e.hist) if (h.t <= when) p = h; }
             e.x = p.x; e.y = p.y; e.idx = p.idx; e.passed.clear(); e.warped = false;
+            if (s.stop) { e.frozen = Math.max(e.frozen, s.stop); e.bound = false; }   // 時の歪み：戻った敵はしばらく止まる
             if (e.def.offPath) e.d0 = null;
             e.hist = e.hist ? e.hist.filter(h => h.t <= when) : [];
             this.fx.push({ type: 'ring', x: e.x, y: e.y, r0: 2, r1: 16, t: 0, dur: 0.4, color: '#c8a0ff', width: 3 });
@@ -1419,7 +1420,12 @@ window.TD = window.TD || {};
         }
         // シエル：クロエと共に編成されていると、3回に1回の攻撃がビームになる
         // クレア「紅玉の光線」：通常攻撃がビームになり、直線上の敵すべてを貫く
-        if (du && du.type === 'beamShot') { this.unitBeam(u, target, du); continue; }
+        if (du && du.type === 'beamShot') {
+          const big = du.every && (u.beamN = (u.beamN || 0) + 1) % du.every === 0;   // 3回に1回は「紅玉の大光線」
+          if (big) { this.pop(u.x, u.y - 30, '紅玉の大光線', '#ff9a7a', { size: 12 }); this.fx.push({ type: 'flash', t: 0, dur: 0.25, color: 'rgba(255,80,60,' }); }
+          this.unitBeam(u, target, big ? Object.assign({}, du, { mult: du.mult * du.bigMult, width: du.width * 2 }) : du);
+          continue;
+        }
         const db = du && du.type === 'duoBeam' && this.cards.some(c => c.id === du.partner) ? du : null;
         if (db && (u.beamN = (u.beamN || 0) + 1) % db.every === 0) { this.unitBeam(u, target, db); continue; }
         for (const tg of targets) {
@@ -1504,7 +1510,7 @@ window.TD = window.TD || {};
         this.hit(u, e, this.atkOf(u) * db.mult);
         this.fx.push({ type: 'burst', x: e.x, y: e.y, t: 0, dur: 0.45, color: '#fff3a0' });
       }
-      this.fx.push({ type: 'laser', x: u.x, y: u.y, x2: u.x + ux * len, y2: u.y + uy * len, w: db.width * T * 0.8, t: 0, dur: 0.7, color: '#ffe066' });
+      this.fx.push({ type: 'laser', x: u.x, y: u.y, x2: u.x + ux * len, y2: u.y + uy * len, w: db.width * T * 0.8, t: 0, dur: 0.7, color: db.color || '#ffe066' });
     }
 
     // ---------- 流星雨 ----------

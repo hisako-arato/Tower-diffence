@@ -71,9 +71,11 @@ TD.Gacha = {
     const max = TD.ANCIENT.need[TD.ANCIENT.need.length - 1];
     return Math.max(0, max - ((save.ancient && save.ancient.frags) || 0));
   },
+  // 隠された英雄：時の欠片を100個集めると、本来の力を取り戻した姿で現れる（召喚の儀でしか手に入らない）
   secretLeft(save) {
     const id = TD.SECRET_HERO;
-    return id && TD.CHARS[id] && !(save.owned || []).includes(id) ? 1 : 0;
+    if (!id || !TD.CHARS[id] || (save.owned || []).includes(id)) return 0;
+    return Math.max(0, TD.SECRET_NEED - (save.secretFrags || 0));
   },
   // 今の召喚で何が出るか：hero（英雄の欠片）→ ancient（古代の英雄の欠片）→ secret（隠された英雄）→ done
   phase(save) {
@@ -105,12 +107,15 @@ TD.Gacha = {
         results.push({ ancient: 1, rarity: 6, total: save.ancient.frags });
         continue;
       }
-      if (ph === 'secret') {    // 隠された英雄
+      if (ph === 'secret') {    // 時の欠片を1つ。100個目で隠された英雄が現れる
         save.totalPulls++;
-        const r = this.grant(save, TD.SECRET_HERO);
-        save.chars[TD.SECRET_HERO].lb = TD.GROWTH.maxLB;   // 隠された英雄は、最初から本来の力を取り戻している（Lv60まで上げられる）
-        r.secret = true;
-        results.push(r);
+        save.secretFrags = (save.secretFrags || 0) + 1;
+        if (save.secretFrags >= TD.SECRET_NEED) {
+          const r = this.grant(save, TD.SECRET_HERO);
+          save.chars[TD.SECRET_HERO].lb = TD.GROWTH.maxLB;   // 最初から本来の力を取り戻している（Lv60まで上げられる）
+          r.secret = true;
+          results.push(r);
+        } else results.push({ timeFrag: 1, rarity: 6, total: save.secretFrags });
         continue;
       }
       // 10回召喚では、★4以上の欠片が必ず1つ含まれる（★4以上の欠片が残っていれば）
@@ -147,3 +152,5 @@ TD.Gacha = {
 // キャラを作ったら、そのキャラID（TD.CHARS のキー）をここに入れる。null の間は何も出ない。
 // キャラには secret: true を付けると、召喚の確率表や通常の召喚に出なくなる。
 TD.SECRET_HERO = 'kurena';   // 時の魔女 クレア
+TD.SECRET_NEED = 100;        // 必要な時の欠片の数
+TD.SECRET_VOICES = [30, 60, 90];   // この数に届いたら、声だけのショートストーリーが流れる（story.js の secret-30 など）
