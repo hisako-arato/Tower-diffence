@@ -527,7 +527,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
       `<div class="brief-navi">${miniNavi()}<p>${esc(st.brief)}</p></div>` +
       (st.map.join('').split('G').length - 1 >= 2 ? `<div class="brief-goals">⚠ 守る拠点が2つあります（どちらに届いてもライフが減ります）</div>` : '') +
       `<div class="brief-sec">出現する敵</div><ul class="enemy-list">${enemies}</ul>` +
-      `<div class="brief-sec">出撃メンバー${st.lock >= 5 ? '' : `<small class="brief-stars${TD.partyValid(P) ? '' : ' over'}">副官以外の★ ${TD.partyStars(P)} / ${TD.ADJUTANT.starCap}</small>`}</div><div class="brief-party">${party}</div>` +
+      `<div class="brief-sec">出撃メンバー${st.lock >= 5 ? '' : `<small class="brief-stars${TD.partyValid(P) ? '' : ' over'}">副官以外の★ ${TD.partyStars(P)} / ${TD.ADJUTANT.starCap}・★6 ${TD.partyStar6(P)} / ${TD.MAX_STAR6}</small>`}</div><div class="brief-party">${party}</div>` +
       (goneN ? `<div class="brief-goals">⚠ 編成に、このステージで出撃できないキャラがいます。「編成する」から外すまで出撃できません</div>`
         : st.gaiden ? `<div class="brief-goals">外伝用の編成で出撃します（ほかの編成とは別です）</div>`
         : st.lock ? `<div class="brief-goals">第二部用の編成で出撃します（第一部・イベントの編成とは別です）</div>` : '') +
@@ -586,7 +586,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
     if (k === 'party') return save.party;
     if (!save[k] || !save[k].length) {   // はじめて使う時は、使える仲間から自動で作る
       const p = [];
-      const add = id => { if (p.length < 6 && owns(id) && !p.includes(id) && !lockedIn(st, id)) p.push(id); };
+      const add = id => { if (p.length < 6 && owns(id) && !p.includes(id) && !lockedIn(st, id) && (st.lock >= 5 || TD.partyValid([...p, id]))) p.push(id); };
       if (k === 'party3') add('lumina_god');
       else { save.owned.filter(id => TD.CHARS[id].dark).forEach(add); add(TD.ANCIENT.hero); }
       save.party.forEach(add);
@@ -602,7 +602,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
     const gone = P.filter(id => lockedIn(st, id));
     if (gone.length) { alertBox(`${gone.map(id => TD.CHARS[id].name).join('・')}は、このステージでは出撃できません。「編成する」から外してください`); return false; }
     if ((st && st.lock >= 5) || TD.partyValid(P)) return true;
-    alertBox(`副官以外の★の合計が${TD.partyStars(P)}で、上限${TD.ADJUTANT.starCap}を超えています。編成を見直してください`);
+    alertBox(`${TD.partyProblem(P)}。編成を見直してください`);
     return false;
   }
   // 闇の配下が仲間になる（ストーリーの流れで加入。力は千年前のまま）
@@ -812,8 +812,9 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
     const stars = TD.partyStars(PT()), cap = partyCtx && partyCtx.lock >= 5 ? Infinity : TD.ADJUTANT.starCap;
     $('#screen-party .sub-title').textContent = partyCtx ? `${partyCtx.gaiden ? '外伝' : '第二部'}の編成（${partyCtx.id}）` : '編成・育成';
     const fxText = TD.partyEffectsText(PT());
-    $('#party-stars').innerHTML = (partyCtx ? `<span class="ps-p2">${partyCtx.gaiden ? '外伝用の編成です。このステージで出撃できないキャラは表示されません' : '第二部用の編成です。主人公のもとを去った英雄は表示されません'}</span>` : '') + (cap === Infinity ? '' : `副官以外の★ <b>${stars}</b> / ${cap}`) + (fxText ? `<span class="ps-fx">ユニークスキル：${fxText}</span>` : '') + (stars > cap ? '<em>上限を超えています。誰かを外すまで出撃できません</em>' : '');
-    $('#party-stars').classList.toggle('over', stars > cap);
+    $('#party-stars').innerHTML = (partyCtx ? `<span class="ps-p2">${partyCtx.gaiden ? '外伝用の編成です。このステージで出撃できないキャラは表示されません' : '第二部用の編成です。主人公のもとを去った英雄は表示されません'}</span>` : '') + (cap === Infinity ? '' : `副官以外の★ <b>${stars}</b> / ${cap}・★6 <b>${TD.partyStar6(PT())}</b> / ${TD.MAX_STAR6}`) + (fxText ? `<span class="ps-fx">ユニークスキル：${fxText}</span>` : '') +
+      (cap !== Infinity && TD.partyProblem(PT()) ? `<em>${TD.partyProblem(PT())}。誰かを外すまで出撃できません</em>` : '');
+    $('#party-stars').classList.toggle('over', cap !== Infinity && !!TD.partyProblem(PT()));
     renderFilter();
     const roster = $('#roster'), scroller = $('.roster-scroll'), keepTop = scroller.scrollTop;
     roster.style.minHeight = roster.offsetHeight + 'px'; // 作り直しの間に高さが縮んでスクロール位置が飛ばないようにする
@@ -931,7 +932,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
       } else {
         if (PT().length >= 6) { alertBox('編成は最大6人（副官＋5人）までです。誰かを外してください'); return; }
         const next = [...PT(), id];
-        if (!validCtx(next)) { alertBox(`副官以外の★の合計が${TD.ADJUTANT.starCap}を超えるため編成できません（編成すると${TD.partyStars(next)}）`); return; }
+        if (!validCtx(next)) { alertBox(`${TD.partyProblem(next)}。編成できません`); return; }
         setPT(next);
       }
       persist();
@@ -945,7 +946,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
         if (PT().length >= 6) { alertBox('編成は最大6人（副官＋5人）までです。誰かを外してください'); return; }
         next = [id, ...PT()];
       }
-      if (!validCtx(next)) { alertBox(`副官を交代すると、副官以外の★の合計が${TD.partyStars(next)}になり、上限${TD.ADJUTANT.starCap}を超えます。先に誰かを外してください`); return; }
+      if (!validCtx(next)) { alertBox(`${TD.partyProblem(next)}。先に誰かを外してください`); return; }
       setPT(next);
       persist();
       renderParty();
