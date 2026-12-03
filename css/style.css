@@ -1039,3 +1039,7 @@ button.currency { color: inherit; font-family: inherit; cursor: pointer; }
 .time-frag::after { content: ''; position: absolute; left: 50%; top: 18%; width: 1.5px; height: 34%; background: #fff; transform-origin: bottom; transform: translateX(-50%) rotate(-30deg); }
 .sf-card .time-frag.big { display: block; width: 26px; height: 26px; margin: 13px auto 10px; }
 .secret-panel.unknown .pt i { display: none; }
+/* 闇の配下「六柱」（★5）：召喚の★5と区別する紫がかった枠と「六柱」の印 */
+.pt.pillar { border-color: #b070ff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 0 10px rgba(160, 80, 255, .7); }
+.char-card.pillar { border-color: #9a50ff; background: linear-gradient(180deg, rgba(110, 40, 180, .28), var(--panel) 60%); position: relative; }
+.char-card.pillar::after { content: '六柱'; position: absolute; top: 4px; left: 4px; font-size: 9px; font-weight: 900; padding: 1px 4px; border-radius: 4px; background: #5a1a90; color: #f0e0ff; }

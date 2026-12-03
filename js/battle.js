@@ -1859,7 +1859,7 @@ window.TD = window.TD || {};
       TD.drawCharBust(g, u.card.id, u.x - 15, u.y - 15, 30);
       if (u.flash > 0) { g.fillStyle = 'rgba(255,80,80,.55)'; g.fillRect(u.x - 15, u.y - 15, 30, 30); }
       g.restore();
-      const rc = u.def.rarity === 6 ? '#c070ff' : u.def.rarity === 5 ? '#f2c94c' : u.def.rarity === 4 ? '#c8a8ff' : '#e8e8f0';
+      const rc = u.def.rarity === 6 || u.def.dark ? '#c070ff' : u.def.rarity === 5 ? '#f2c94c' : u.def.rarity === 4 ? '#c8a8ff' : '#e8e8f0';
       g.strokeStyle = '#1b1410'; g.lineWidth = 3.5;
       g.beginPath(); g.arc(u.x, u.y, 15, 0, Math.PI * 2); g.stroke();
       g.strokeStyle = rc; g.lineWidth = 2; g.stroke();

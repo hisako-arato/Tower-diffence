@@ -9,7 +9,8 @@ window.TD = window.TD || {};
 
 TD.Gacha = {
   pool(rarity) {
-    return Object.keys(TD.CHARS).filter(id => TD.CHARS[id].rarity === rarity && !TD.CHARS[id].eventOnly && !TD.CHARS[id].secret);
+    const c = id => TD.CHARS[id];   // 召喚に出ない：イベント限定・古代の英雄・闇の配下・外伝の神・隠された英雄
+    return Object.keys(TD.CHARS).filter(id => c(id).rarity === rarity && !c(id).eventOnly && !c(id).ancient && !c(id).dark && !c(id).gaiden && !c(id).secret);
   },
 
   // その英雄の欠片がすべて集まったか（限界突破が最大）

@@ -4,7 +4,7 @@ window.TD = window.TD || {};
 // 丸いバストアップ（silhouette=true で未所持のシルエット表示）
 TD.portraitHTML = function (id, big, silhouette) {
   const d = TD.CHARS[id];
-  return `<span class="pt el-${d.element} r${d.rarity}${big ? ' big' : ''}${silhouette ? ' silhouette' : ''}"><span class="pt-art">${TD.charArtHTML(id, 'bust')}</span><i>${TD.ROLES[d.role].glyph}</i></span>`;
+  return `<span class="pt el-${d.element} r${d.rarity}${d.dark ? ' pillar' : ''}${big ? ' big' : ''}${silhouette ? ' silhouette' : ''}"><span class="pt-art">${TD.charArtHTML(id, 'bust')}</span><i>${TD.ROLES[d.role].glyph}</i></span>`;
 };
 // 全身の立ち絵
 TD.fullArtHTML = function (id, silhouette) {
@@ -577,7 +577,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
     const d = TD.CHARS[id];
     if (st && st.gaiden) return !!(d.dark || id === TD.ANCIENT.hero || (d.rarity <= 5 && d.rarity > (st.maxR || 5)) || (st.ban || []).includes(id));
     if (d.gaiden && (!finalCleared('lumina') || (st && st.part === 2))) return true;
-    return !!(st && st.lock && d.rarity <= st.lock && !(st.keep || []).includes(id));
+    return !!(st && st.lock && d.rarity <= st.lock && !d.dark && !(st.keep || []).includes(id));   // 闇の配下は去らない
   }
   // どの編成で出撃するか：外伝は外伝用（party3）、英雄が去る主ルートのステージは第二部用（party2）、それ以外は通常の編成
   const partyKey = st => st && st.gaiden ? 'party3' : st && st.lock ? 'party2' : 'party';
@@ -828,7 +828,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
     if (!listIds.length) roster.innerHTML = '<div class="roster-empty">条件に合う英雄はいません</div>';
     for (const id of listIds) {
       const d = TD.CHARS[id], el = document.createElement('button'), have = owns(id);
-      el.className = `char-card r${d.rarity}` + (have ? '' : ' unowned') + (PT().includes(id) ? ' in-party' : '') + (partySel === id && sheetOpen() ? ' sel' : '');
+      el.className = `char-card r${d.rarity}` + (d.dark ? ' pillar' : '') + (have ? '' : ' unowned') + (PT().includes(id) ? ' in-party' : '') + (partySel === id && sheetOpen() ? ' sel' : '');
       el.innerHTML = `${TD.portraitHTML(id, false, !have)}<span class="cc-name">${have ? d.name : '？？？'}</span>${TD.starsHTML(d.rarity, 0)}` +
         (have ? `<span class="cc-lv">Lv${save.chars[id].lv}</span>${TD.lbHTML(save.chars[id].lb)}` : '<span class="cc-lv">未所持</span>') +
         (d.passive && !d.skill ? '<span class="cc-pas">常時</span>' : '') +
@@ -964,8 +964,8 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
     el.innerHTML = `<div class="er-scroll">` +
       `<div class="er-title">結界の守り手<small>${gaidenEnd ? '第二部 外伝 ルミナの物語' : '第二部'}</small></div>` +
       (gaidenEnd ? group('神', ['lumina_god']) : '') +
-      group('王と六柱', ['rin', ...ids(6).filter(id => TD.CHARS[id].dark)]) +
-      group('六つの星', ids(5)) + group('英雄たち', ids(4)) + group('王都の仲間たち', ids(3)) +
+      group('王と六柱', ['rin', ...Object.keys(TD.CHARS).filter(id => TD.CHARS[id].dark)]) +
+      group('六つの星', ids(5).filter(id => !TD.CHARS[id].dark)) + group('英雄たち', ids(4)) + group('王都の仲間たち', ids(3)) +
       `<div class="er-sec">そして</div><div class="er-god"><img src="${TD.CUSTOM_ART.lumina_god.src}" alt=""><small>生命の循環の神 ルミナ</small></div>` +
       `<div class="er-sec">召喚士</div><div class="er-me">${esc(save.playerName || '召喚士')}</div>` +
       `<div class="er-thanks">Thank you for playing</div></div>` +

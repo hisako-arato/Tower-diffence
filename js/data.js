@@ -249,10 +249,10 @@ TD.CHARS = {
     lines: { deploy: '……下がっていろ。ここから先は、王の戦場だ', skill: '天よ、地よ、ひれ伏せ――黒天・終焉斬' },
     revPower: { type: 'king', name: '王の剣圧', icon: '⚔', cost: 18, cd: 30, ratio: 0.35, desc: '英雄たち全員に最大HPの35%のダメージ' },
   },
-  // ---------- 闇の配下（★6・第二部のストーリーで加入。召喚には出ない／力は千年前のまま） ----------
+  // ---------- 闇の配下「六柱」（★5・第二部のストーリーで加入。召喚には出ない／強さは召喚の★5と同程度） ----------
   leviath: {
-    name: 'リヴァイア', title: '氷鱗の災厄', rarity: 6, dark: true, element: 'water', role: 'mage',
-    cost: 20, hp: 2600, atk: 250, def: 70, interval: 1.9, range: 3.0, splash: 1.0, redeploy: 35,
+    name: 'リヴァイア', title: '氷鱗の災厄', rarity: 5, dark: true, element: 'water', role: 'mage',
+    cost: 16, hp: 1050, atk: 172, def: 25, interval: 1.9, range: 3.0, splash: 1.0, redeploy: 35,
     profile: '千年前、王に仕えた七柱のひとり。凍てつく湖の底で、主の帰還を待ち続けた。',
     skill: { name: '絶海・氷鱗の檻', type: 'freeze', sp: 30, mult: 3, radius: 3.2, dur: 4,
              desc: '周囲の敵を4秒間凍らせ、攻撃力300%のダメージ' },
@@ -260,8 +260,8 @@ TD.CHARS = {
     revPower: { type: 'tide', name: '大海嘯', icon: '≋', cost: 14, cd: 25, dur: 7, mult: 0.5, desc: '7秒間、英雄たちの攻撃の速さが半分になる' },
   },
   ordra: {
-    name: 'オルドラ', title: '原初の災厄', rarity: 6, dark: true, element: 'dark', role: 'shield',
-    cost: 22, hp: 7200, atk: 200, def: 260, interval: 1.4, range: 1.3, block: 4, redeploy: 40,
+    name: 'オルドラ', title: '原初の災厄', rarity: 5, dark: true, element: 'dark', role: 'shield',
+    cost: 17, hp: 4300, atk: 135, def: 225, interval: 1.4, range: 1.3, block: 4, redeploy: 40,
     profile: '七柱を束ねる原初の災厄。王が約束した「永遠」を、千年のあいだ一度も疑わなかった。',
     skill: { name: '原初の咆哮', type: 'rally', sp: 30, dur: 12, atkMult: 1.4, ratio: 0.3,
              desc: '12秒間、味方全員の攻撃力1.4倍。味方全員のHPを30%回復' },
@@ -269,8 +269,8 @@ TD.CHARS = {
     revPower: { type: 'roar', name: '原初の咆哮', icon: '◆', cost: 16, cd: 30, dur: 4, desc: '4秒間、場の魔物すべてに攻撃が効かなくなる' },
   },
   argos: {
-    name: 'アルゴス', title: '千眼の災厄', rarity: 6, dark: true, element: 'light', role: 'mage',
-    cost: 21, hp: 2400, atk: 230, def: 60, interval: 1.9, range: 3.0, splash: 0.8, redeploy: 35,
+    name: 'アルゴス', title: '千眼の災厄', rarity: 5, dark: true, element: 'light', role: 'mage',
+    cost: 16, hp: 1000, atk: 168, def: 22, interval: 1.9, range: 3.0, splash: 0.8, redeploy: 35,
     profile: '千の目で世界のすべてを見てきた災厄。王に仕える理由は、ただ「その行く末を見たい」から。',
     skill: { name: '千の目の光線', type: 'argosBeam', sp: 32, mult: 1.4,
              desc: '射程に関係なく、フィールド上の敵すべてに攻撃力140%の光線を放つ' },
@@ -278,8 +278,8 @@ TD.CHARS = {
     revPower: { type: 'gaze', name: '千眼の幻惑', icon: '◉', cost: 12, cd: 22, dur: 8, mult: 0.6, desc: '8秒間、英雄たちの射程が0.6倍になる' },
   },
   verumina: {
-    name: 'ヴェルミナ', title: '腐蝕の災厄', rarity: 6, dark: true, element: 'dark', role: 'archer',
-    cost: 19, hp: 2200, atk: 210, def: 55, interval: 1.0, range: 3.2, redeploy: 30,
+    name: 'ヴェルミナ', title: '腐蝕の災厄', rarity: 5, dark: true, element: 'dark', role: 'archer',
+    cost: 15, hp: 1250, atk: 185, def: 35, interval: 1.0, range: 3.2, redeploy: 30,
     profile: 'ふれたものすべてを腐らせる災厄。王の「永遠」とは、腐り続けても終わらない世界のことだと信じている。',
     unique: { name: '腐蝕の矢', type: 'darkPoison', stacks: 2, sub: 'rot', desc: '攻撃するたびに敵に毒を2つためる' },
     skill: { name: '腐蝕の極み', type: 'rotMax', sp: 28, mult: 1.5,
@@ -288,8 +288,8 @@ TD.CHARS = {
     revPower: { type: 'rot', name: '腐蝕の霧', icon: '☣', cost: 14, cd: 25, dur: 6, ratio: 0.03, desc: '6秒間、英雄たち全員が毒に侵される（毎秒最大HPの3%）' },
   },
   astrea: {
-    name: 'アストレア', title: '天秤の災厄', rarity: 6, dark: true, element: 'light', role: 'priest',
-    cost: 18, hp: 2600, atk: 150, def: 80, interval: 1.6, range: 2.8, redeploy: 30,
+    name: 'アストレア', title: '天秤の災厄', rarity: 5, dark: true, element: 'light', role: 'priest',
+    cost: 13, hp: 1150, atk: 160, def: 30, interval: 1.6, range: 3.0, redeploy: 30,
     profile: '目隠しをした裁きの災厄。王のそばにいるのは、王を裁くため。王が道を誤った時、天秤は傾く。',
     skill: { name: '天秤の裁き', type: 'scaleJudge', sp: 30, ratio: 0.35,
              desc: '味方全員のHPを最大HPの35%回復し、回復した量の合計と同じダメージを射程内の敵すべてに与える' },
@@ -1517,7 +1517,7 @@ TD.HERO_DEFEAT = {
 (function () {
   for (const id in TD.CHARS) {
     const c = TD.CHARS[id];
-    if (c.rarity >= 6) continue;
+    if (c.rarity >= 6 || c.dark || c.secret) continue;   // 敵になる英雄だけ（配下・隠された英雄は除く）
     const melee = c.role === 'sword' || c.role === 'shield';
     TD.ENEMIES['h_' + id] = {
       name: c.name, title: c.title, element: c.element, heroId: id, shape: 'hero', size: c.rarity >= 5 ? 16 : 14,
