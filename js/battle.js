@@ -47,7 +47,9 @@ window.TD = window.TD || {};
 
       // s: 'alt' … 出現地点を交互に使う（広い道の左右の車線に振り分ける）／ 'c0' … 結界の亀裂0
       // 'all' … すべての出現口を順番に使う
-      const sIdx = (ws, i) => ws === 'alt' ? i % Math.min(2, baseSpawns) : ws === 'all' ? i % baseSpawns : typeof ws === 'string' && ws[0] === 'c' ? baseSpawns + +ws.slice(1) : (ws || 0);
+      // 出現口の指定がない時は、出現口が2つ以上あればランダムに選ぶ
+      const sIdx = (ws, i) => ws === 'alt' ? i % Math.min(2, baseSpawns) : ws === 'all' ? i % baseSpawns : typeof ws === 'string' && ws[0] === 'c' ? baseSpawns + +ws.slice(1)
+        : ws == null ? (baseSpawns > 1 ? Math.floor(Math.random() * baseSpawns) : 0) : ws;
       this.baseSpawns = baseSpawns;
       // ワープ門：出現口 s からの道の from の位置に入った敵は、to の位置から出てくる
       this.warps = (stage.warps || []).map(w => { const r = this.routeFor(w.s || 0), fi = Math.max(1, Math.floor(r.length * w.from)), ti = Math.min(r.length - 1, Math.floor(r.length * w.to)); return { route: r, fromIdx: fi, toIdx: ti, a: r[fi - 1], b: r[ti - 1] }; });
