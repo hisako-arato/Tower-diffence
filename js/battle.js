@@ -850,7 +850,7 @@ window.TD = window.TD || {};
     rangeOf(u) {
       if (u.def.unique && u.def.unique.fullRange) return Math.hypot(COLS, ROWS);   // クレア：ビームは画面いっぱいに届く
       const p = this.pas(u, 'range'); return u.def.range * (p ? p.mult : 1) * (this.blizzardT > 0 ? this.blizzardMult : 1) * (this.grid[u.cy] && this.grid[u.cy][u.cx] === 'z' ? 1.2 : 1); }   // 聖域：射程1.2倍   // blizzard：グラキエスの吹雪
-    splashOf(u) { const p = this.pas(u, 'splash'); return u.def.splash ? u.def.splash * (p ? p.mult : 1) : 0; }
+    splashOf(u) { const p = this.pas(u, 'splash'), q = u.def.unique && u.def.unique.splashMult; return u.def.splash ? u.def.splash * (p ? p.mult : 1) * (q || 1) : 0; }
     atkOf(u) {
       let a = u.def.atk * (u.buff && u.buff.atk ? u.buff.atk : 1) * (u.atkUpT > 0 ? u.atkUpMult : 1);
       const pr = this.pas(u, 'pride');
@@ -923,6 +923,12 @@ window.TD = window.TD || {};
         e.frozen = ct.freezeOnHit / (e.def.boss ? 3 : 1); e.bound = false;
       }
       if (du && !e.dead) this.addPoison(e, du.stacks);
+      // オルドラ「原初の糧」：敵を倒すと、自分のHPを少し回復
+      const kh = src && src.def && src.def.unique && src.def.unique.type === 'killHeal' ? src.def.unique : null;
+      if (kh && e.hp <= 0 && !e.dead && !src.removed && src.maxHp) {
+        const h = src.maxHp * kh.ratio; src.hp = Math.min(src.maxHp, src.hp + h);
+        this.pop(src.x, src.y - 24, '+' + Math.round(h), '#7dffa0', { size: 10 });
+      }
       this.checkKill(e);
     }
 
@@ -1668,7 +1674,12 @@ window.TD = window.TD || {};
             }
           } else if (s.splash) {
             const ps = s.src.def && s.src.def.passive && s.src.def.passive.type === 'poisonSplash' ? s.src.def.passive : null;
-            for (const e of this.enemies) if (!e.dead && dist(e, t) <= s.splash * T) { this.hit(s.src, e, s.power); if (ps) this.addPoison(e, ps.stacks); }
+            // リヴァイア「氷鱗の結界」：当たった敵を確率で凍らせる
+            const fz = s.src.def && s.src.def.unique && s.src.def.unique.type === 'frostSplash' ? s.src.def.unique : null;
+            for (const e of this.enemies) if (!e.dead && dist(e, t) <= s.splash * T) {
+              this.hit(s.src, e, s.power); if (ps) this.addPoison(e, ps.stacks);
+              if (fz && !e.dead && Math.random() < fz.chance) { e.frozen = Math.max(e.frozen, fz.freeze / (e.def.boss ? 3 : 1)); e.bound = false; }
+            }
             this.fx.push({ type: 'ring', x: t.x, y: t.y, r0: 4, r1: s.splash * T, t: 0, dur: 0.3, color: s.color });
           } else {
             this.hit(s.src, t, s.power, s.burst);
