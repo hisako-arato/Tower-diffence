@@ -1335,7 +1335,7 @@ TD.STORY_ORDER = ['prologue', '1-1-post', '1-2-pre', '1-2-post', '1-3-pre', '1-3
   '2-1-pre', '2-1-post', '2-3-pre', '2-5-pre', '2-5-post',
   '3-1-pre', '3-1-post', '3-3-pre', '3-5-pre', '3-5-post',
   '4-1-pre', '4-1-post', '4-3-pre', '4-5-pre', '4-5-post',
-  '5-1-pre', '5-1-post', '5-3-pre', '5-5-pre', '5-5-post', 'rin-join', 'rin-awaken-1', 'rin-awaken-2', 'rin-awaken-3', 'rin-awaken-4', 'secret-30', 'secret-60', 'secret-90', 'secret-100',
+  '5-1-pre', '5-1-post', '5-3-pre', '5-5-pre', '5-5-post', 'rin-join', 'rin-awaken-1', 'rin-awaken-2', 'rin-awaken-3', 'rin-awaken-4',
   'Ⅱ1-1-pre', 'Ⅱ1-1-post', 'Ⅱ1-2-pre', 'Ⅱ1-2-post', 'Ⅱ1-3-pre', 'Ⅱ1-3-post', 'Ⅱ1-4-pre', 'Ⅱ1-4-post', 'Ⅱ1-5-pre', 'Ⅱ1-5-post',
   'Ⅱ2-1-pre', 'Ⅱ2-1-post', 'Ⅱ2-2-pre', 'Ⅱ2-2-post', 'Ⅱ2-3-pre', 'Ⅱ2-3-post', 'Ⅱ2-4-pre', 'Ⅱ2-4-post', 'Ⅱ2-5-pre', 'Ⅱ2-5-post',
   'Ⅱ3-1-pre', 'Ⅱ3-1-post', 'Ⅱ3-2-pre', 'Ⅱ3-2-post', 'Ⅱ3-3-pre', 'Ⅱ3-3-post', 'Ⅱ3-4-pre', 'Ⅱ3-4-post', 'Ⅱ3-5-pre', 'Ⅱ3-5-post',

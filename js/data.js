@@ -312,9 +312,9 @@ TD.CHARS = {
              desc: '先頭の敵の前の道に「神の使徒」を4体召喚する。使徒は敵を足止めして戦い、20秒で消える' },
     lines: { deploy: 'わたしが、皆さんを守ります', skill: '来たれ、神の使徒たち――' },
   },
-  // ---------- 隠された英雄（★6・すべての欠片を集めた後、召喚の儀で1人だけ現れる） ----------
+  // ---------- 時の魔女（★6・第三部のストーリーで仲間になる。召喚には出ない） ----------
   kurena: {
-    name: 'クレア', title: '時の魔女', rarity: 6, secret: true, element: 'fire', role: 'mage',
+    name: 'クレア', title: '時の魔女', rarity: 6, storyChar: true, element: 'fire', role: 'mage',
     cost: 22, hp: 3500, atk: 330, def: 90, interval: 1.9, range: 3.0, redeploy: 35,
     profile: '召喚陣のいちばん深い場所で眠っていた、正体不明の魔女。すべての欠片が集まった時、気まぐれに目を覚ました。',
     skill: { name: '時の魔女', type: 'timeRewind', sp: 35, ratio: 0.4, back: 5, stop: 2,
@@ -1522,7 +1522,7 @@ TD.HERO_DEFEAT = {
 (function () {
   for (const id in TD.CHARS) {
     const c = TD.CHARS[id];
-    if (c.rarity >= 6 || c.dark || c.secret) continue;   // 敵になる英雄だけ（配下・隠された英雄は除く）
+    if (c.rarity >= 6 || c.dark || c.secret || c.storyChar) continue;   // 敵になる英雄だけ（配下・隠された英雄は除く）
     const melee = c.role === 'sword' || c.role === 'shield';
     TD.ENEMIES['h_' + id] = {
       name: c.name, title: c.title, element: c.element, heroId: id, shape: 'hero', size: c.rarity >= 5 ? 16 : 14,

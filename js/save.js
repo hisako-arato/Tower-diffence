@@ -41,7 +41,7 @@ TD.Save = {
       ['owned', 'party', 'party2', 'party3', 'revGenerals'].forEach(k => { if (Array.isArray(s[k])) s[k] = s[k].filter(id => id !== 'sylphina'); });
       if (s.chars) delete s.chars.sylphina;
       // 隠された英雄（クレア）は、最初から本来の力を取り戻している
-      if (s.chars && s.chars.kurena) { s.chars.kurena.lb = 4; s.secretFrags = Math.max(s.secretFrags || 0, 100); }
+      if (s.chars && s.chars.kurena) s.chars.kurena.lb = 4;
     }
     const out = Object.assign(d, s);
     out.owned = (out.owned || []).filter(id => TD.CHARS[id]);

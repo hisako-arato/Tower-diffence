@@ -10,7 +10,7 @@ window.TD = window.TD || {};
 TD.Gacha = {
   pool(rarity) {
     const c = id => TD.CHARS[id];   // 召喚に出ない：イベント限定・古代の英雄・闇の配下・外伝の神・隠された英雄
-    return Object.keys(TD.CHARS).filter(id => c(id).rarity === rarity && !c(id).eventOnly && !c(id).ancient && !c(id).dark && !c(id).gaiden && !c(id).secret);
+    return Object.keys(TD.CHARS).filter(id => c(id).rarity === rarity && !c(id).eventOnly && !c(id).ancient && !c(id).dark && !c(id).gaiden && !c(id).secret && !c(id).storyChar);
   },
 
   // その英雄の欠片がすべて集まったか（限界突破が最大）
@@ -29,7 +29,7 @@ TD.Gacha = {
   },
   // 全体でまだ集まっていない欠片の数（これが0なら召喚できない）
   fragmentsLeft(save) {
-    return Object.keys(TD.CHARS).filter(id => !TD.CHARS[id].eventOnly && !TD.CHARS[id].ancient && !TD.CHARS[id].dark && !TD.CHARS[id].gaiden && !TD.CHARS[id].secret).reduce((a, id) => a + this.fragmentsLeftOf(save, id), 0);
+    return Object.keys(TD.CHARS).filter(id => !TD.CHARS[id].eventOnly && !TD.CHARS[id].ancient && !TD.CHARS[id].dark && !TD.CHARS[id].gaiden && !TD.CHARS[id].secret && !TD.CHARS[id].storyChar).reduce((a, id) => a + this.fragmentsLeftOf(save, id), 0);
   },
 
   // 欠片が残っているレアリティだけで、出やすさを分け直す
@@ -152,6 +152,6 @@ TD.Gacha = {
 // 隠された英雄：すべての欠片（英雄・古代の英雄）を集めた後、召喚の儀で1人だけ現れる。
 // キャラを作ったら、そのキャラID（TD.CHARS のキー）をここに入れる。null の間は何も出ない。
 // キャラには secret: true を付けると、召喚の確率表や通常の召喚に出なくなる。
-TD.SECRET_HERO = 'kurena';   // 時の魔女 クレア
+TD.SECRET_HERO = null;   // 新しい隠しキャラを作ったら、そのキャラIDを入れる（クレアは第三部のストーリーで仲間になるキャラに変更）
 TD.SECRET_NEED = 100;        // 必要な時の欠片の数
-TD.SECRET_VOICES = [30, 60, 90];   // この数に届いたら、声だけのショートストーリーが流れる（story.js の secret-30 など）
+TD.SECRET_VOICES = [30, 60, 90];   // この数に届いたら、声だけのショートストーリーが流れる（story.js の secret-30 など。新しい隠しキャラ用に書き直す）
