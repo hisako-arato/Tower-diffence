@@ -448,7 +448,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
           ch === cur ? '進行中' : i.stars === i.sts.length * 3 ? 'COMPLETE' : '', () => qpush({ v: 'chapter', ch }), !i.open));
         if (unread) list.lastChild.insertAdjacentHTML('beforeend', '<span class="st-story">STORY</span>');
       }
-      list.insertAdjacentHTML('beforeend', `<div class="story-next">${finalCleared('king') && finalCleared('lumina') ? '第三部 第4章は近日公開予定です' : '――「結界の守り手」第二部 完結――'}</div>`);
+      list.insertAdjacentHTML('beforeend', `<div class="story-next">${finalCleared('king') && finalCleared('lumina') ? '第三部 第5章は近日公開予定です' : '――「結界の守り手」第二部 完結――'}</div>`);
     } else if (node.v === 'chapter') {
       list.insertAdjacentHTML('beforeend', `<div class="chapter-title">${esc(node.ch)}</div>`);
       TD.STAGES.forEach((st, i) => {
@@ -635,13 +635,17 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
       effParty(TD.STAGES.find(s => s.gaiden));
       save.party3 = [id, ...save.party3.filter(x => x !== id)].slice(0, 6);
     }
+    else if (TD.CHARS[id].storyChar) {   // 第三部で仲間になるキャラ（クレア）：最後まで顕現した姿で、第3章以降の編成に空きがあれば加わる
+      save.chars[id] = { lv: Math.max(save.chars[id].lv, rin ? rin.lv : 1), lb: TD.GROWTH.maxLB };
+      if (save.party6 && save.party6.length < 6 && TD.partyValid([...save.party6, id])) save.party6.push(id);
+    }
     else if (save.party2 && save.party2.length && save.party2.length < 6) save.party2.push(id);   // 第二部用の編成に空きがあれば加える
     persist(); renderHome();
     if (!reveal) { next && next(); return; }
     const d = TD.CHARS[id];
     const body = modal(`<div class="ancient-reveal"><div class="ar-art">${TD.fullArtHTML(id)}</div><div class="ar-stars">${'★'.repeat(d.rarity)}</div>` +
       `<div class="ar-name"><small>${esc(d.title)}</small>${esc(d.name)}</div><p>「${esc(d.lines.deploy)}」</p>` +
-      `<div class="ar-lb">${esc(d.name)}が仲間になりました。${d.gaiden ? '外伝の出撃メンバーに加わります（外伝をクリアすると、第一部やイベントでも使えます）' : '第二部用の編成に空きがあれば、自動で加わります'}</div>` +
+      `<div class="ar-lb">${esc(d.name)}が仲間になりました。${d.gaiden ? '外伝の出撃メンバーに加わります（外伝をクリアすると、第一部やイベントでも使えます）' : d.storyChar ? 'これからは、どのステージでも出撃できます（第三部の編成に空きがあれば、自動で加わります）' : '第二部用の編成に空きがあれば、自動で加わります'}</div>` +
       `<div class="btn-row"><button class="btn primary">閉じる</button></div></div>`, 'locked');
     body.querySelector('button').onclick = () => { closeModal(); next && next(); };
   }

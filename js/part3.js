@@ -151,4 +151,52 @@ window.TD = window.TD || {};
         one('kingShade', 30), one('godShade', 38), { t: 46, e: 'chaosBrute', n: 3, gap: 2.0 }, { t: 56, e: 'fadedApostle', n: 4, gap: 1.2 }, { t: 66, e: 'chaosHound', n: 10, gap: 0.5 },
       ] }),
   );
+  // ---------- 第4章 繰り返す魔女 ----------
+  // クレアが巻き戻すたびに、なかったことにされた時が「時の澱」となって狭間に積もり、魔物になった
+  // 時の澱（sludge）：一定時間ごとに、少し前に倒した敵が弱った姿でよみがえる。クレアはこの章では敵（ban）
+  Object.assign(TD.ENEMIES, {
+    sludgeOoze:  { name: '時の澱',         element: 'dark', hp: 1000, atk: 100, def: 50,  speed: 0.55, interval: 1.4, size: 13, shape: 'slime' },
+    sludgeKnight:{ name: '澱の骸騎士',     element: 'dark', hp: 2200, atk: 190, def: 140, speed: 0.36, interval: 1.8, size: 15, shape: 'skeleton' },
+    clockWraith: { name: '止まった針の亡霊', element: 'wind', hp: 780, atk: 95,  def: 15,  speed: 0.8,  interval: 1.6, size: 11, shape: 'ghost', flying: true, ranged: 2.2 },
+    witchClaire: { name: '時の魔女 クレア', element: 'fire', heroId: 'kurena', shape: 'hero', hp: 22000, atk: 340, def: 200, speed: 0.12, interval: 2.0, size: 27,
+                   life: 10, boss: true, ranged: 3.0, aoe: { every: 9, radius: 1.8, mult: 0.35, warn: 2.0 },
+                   rewind: { first: 10, every: 20, back: 5, warn: 2.5 }, summon: { first: 14, every: 16, e: 'clockWraith', n: 2 } },
+  });
+  const C4 = '第三部 第4章 繰り返す魔女';
+  const W = o => Object.assign({ part: 3, chapter: C4, unity: { per: 0.06, max: 0.3 }, ban: ['kurena'], lives: 10, mana: 28, hpScale: 4.5, reward: 200, recLv: 60,
+    sludge: { first: 18, every: 14, n: 3, window: 12, ratio: 0.6 } }, o);
+  TD.STAGES.push(
+    W({ id: 'Ⅲ4-1', name: '時の澱', theme: 'abyss', map: mapOf('2-2'),
+      brief: '姿を消したクレアを追って、時の狭間の底へ。ここには「時の澱」が積もっています。一定時間ごとに、少し前に倒した敵が弱った姿でよみがえります（ボスは除く）。',
+      waves: [
+        { t: 3, e: 'sludgeOoze', n: 6, gap: 1.0 }, { t: 14, e: 'echoWolf', n: 8, gap: 0.6 }, { t: 24, e: 'sludgeOoze', n: 8, gap: 0.8 },
+        { t: 36, e: 'sludgeKnight', n: 3, gap: 2.0 }, { t: 46, e: 'clockWraith', n: 6, gap: 0.9 }, { t: 56, e: 'sludgeOoze', n: 10, gap: 0.6 },
+      ] }),
+    W({ id: 'Ⅲ4-2', name: '千回目の朝', map: mapOf('3-2'),
+      brief: 'クレアの記憶に残る、小さな町の朝です。何度も繰り返された朝に、止まった針の亡霊が漂っています。亡霊は空を飛び、道を外れずにやってきます。',
+      waves: [
+        { t: 3, e: 'clockWraith', n: 6, gap: 0.9, s: 'alt' }, { t: 12, e: 'sludgeOoze', n: 6, gap: 0.9, s: 'alt' }, { t: 22, e: 'clockWraith', n: 8, gap: 0.7, s: 'alt' },
+        { t: 34, e: 'sludgeKnight', n: 3, gap: 2.0, s: 'alt' }, { t: 44, e: 'clockWraith', n: 8, gap: 0.6, s: 'alt' }, { t: 54, e: 'sludgeOoze', n: 10, gap: 0.6, s: 'alt' },
+      ] }),
+    W({ id: 'Ⅲ4-3', name: '失われた人', theme: 'lava', survive: 70, map: mapOf('4-2'),
+      brief: 'クレアが「大切な人」を失った日の記憶です。燃える町に、澱の魔物が途切れることなく押し寄せます。70秒間、拠点を守り抜けば勝ちです（敵を全部倒す必要はありません）。',
+      waves: [
+        { t: 3, e: 'sludgeOoze', n: 10, gap: 0.8 }, { t: 12, e: 'sludgeKnight', n: 4, gap: 2.0 }, { t: 22, e: 'clockWraith', n: 8, gap: 0.7 },
+        { t: 32, e: 'sludgeOoze', n: 12, gap: 0.6 }, { t: 42, e: 'sludgeKnight', n: 5, gap: 1.6 }, { t: 52, e: 'clockWraith', n: 10, gap: 0.5 }, { t: 60, e: 'sludgeOoze', n: 12, gap: 0.5 },
+      ] }),
+    W({ id: 'Ⅲ4-4', name: '澱の海', theme: 'abyss', map: mapOf('5-1'),
+      vortex: { frac: 0.5, first: 18, every: 3.5, until: 54, pool: ['sludgeOoze', 'sludgeKnight', 'clockWraith'] },
+      sludge: { first: 14, every: 11, n: 4, window: 12, ratio: 0.6 },
+      brief: '千回分の「なかったことにされた時」が積もった、澱の海です。澱の渦が開いて魔物を吐き出し、倒した敵もさらに早くよみがえります。',
+      waves: [
+        { t: 3, e: 'sludgeOoze', n: 8, gap: 0.8 }, { t: 14, e: 'sludgeKnight', n: 3, gap: 2.0 }, { t: 26, e: 'clockWraith', n: 8, gap: 0.7 },
+        { t: 38, e: 'sludgeKnight', n: 4, gap: 1.6 }, { t: 50, e: 'sludgeOoze', n: 12, gap: 0.5 }, { t: 60, e: 'clockWraith', n: 8, gap: 0.6 },
+      ] }),
+    W({ id: 'Ⅲ4-5', name: '繰り返す魔女', theme: 'abyss', reward: 300, map: mapOf('3-1'),
+      brief: '時の狭間の最奥で、クレアが待っています。クレアは一定時間ごとに時を巻き戻し、こちらの配置・HP・スキルゲージ・魔力を5秒前に戻します（その間に置いたキャラは手札に戻ります）。クレア自身のHPも戻るので、巻き戻された直後が攻めどきです。',
+      waves: [
+        { t: 3, e: 'sludgeOoze', n: 8, gap: 0.8, s: 'alt' }, { t: 14, e: 'clockWraith', n: 6, gap: 0.9, s: 'alt' }, { t: 24, e: 'sludgeKnight', n: 3, gap: 2.0, s: 'alt' },
+        one('witchClaire', 32, 0), { t: 40, e: 'sludgeOoze', n: 10, gap: 0.6, s: 'alt' }, { t: 52, e: 'sludgeKnight', n: 4, gap: 1.6, s: 'alt' }, { t: 64, e: 'clockWraith', n: 8, gap: 0.6, s: 'alt' },
+      ] }),
+  );
 })();

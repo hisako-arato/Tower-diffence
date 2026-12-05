@@ -874,6 +874,29 @@ window.TD = window.TD || {};
       if (u.def.unique && u.def.unique.fullRange) return Math.hypot(COLS, ROWS);   // クレア：ビームは画面いっぱいに届く
       const p = this.pas(u, 'range'); return u.def.range * (p ? p.mult : 1) * (this.blizzardT > 0 ? this.blizzardMult : 1) * (this.grid[u.cy] && this.grid[u.cy][u.cx] === 'z' ? 1.2 : 1); }   // 聖域：射程1.2倍   // blizzard：グラキエスの吹雪
     splashOf(u) { const p = this.pas(u, 'splash'), q = u.def.unique && u.def.unique.splashMult; return u.def.splash ? u.def.splash * (p ? p.mult : 1) * (q || 1) : 0; }
+    // クレアの巻き戻し：back 秒前の記録に戻す。その後に置いたキャラは手札に戻る（待ち時間なし）
+    rewindAll(boss, rw) {
+      const hs = this.snaps || [];
+      const sn = hs.find(h => h.t >= this.time - rw.back) || hs[0];
+      if (!sn) return;
+      for (const u of this.units.slice()) {
+        if (u.temp) continue;
+        const r = sn.units.get(u);
+        if (!r) {   // 記録より後に置いたキャラ：いなかったことになり、手札に戻る
+          this.units = this.units.filter(x => x !== u);
+          for (const e of u.blocking) e.blockedBy = null;
+          u.blocking = []; u.removed = true; u.card.unit = null; u.card.state = 'ready'; u.card.cd = 0;
+          this.pop(u.x, u.y - 20, '巻き戻し', '#ff9a7a', { size: 11 }); continue;
+        }
+        u.hp = Math.min(u.maxHp, r.hp); u.sp = r.sp;
+      }
+      this.mana = Math.min(99, sn.mana);
+      const bh = sn.foes.get(boss); if (bh != null && bh > boss.hp) { this.pop(boss.x, boss.y - boss.size - 14, '+' + Math.round(bh - boss.hp), '#ff9a7a', { size: 12 }); boss.hp = bh; }
+      this.snaps = [];
+      this.refreshCards && this.refreshCards(true);
+      this.fx.push({ type: 'flash', t: 0, dur: 0.8, color: 'rgba(255,120,90,' }); this.shake(5, 0.4);
+      this.toast('時が巻き戻された……！');
+    }
     // 同じ旗の下で：配置中の「英雄側」と「闇側（六柱・リン）」の組の数（少ない方の人数）
     unityPairs() {
       let l = 0, d = 0;
@@ -980,6 +1003,8 @@ window.TD = window.TD || {};
         // 災厄の残響：魂が光となって空へ還る（輪廻へ）
         if (e.def.soul) this.fx.push({ type: 'soulRise', x: e.x, y: e.y, t: 0, dur: 3, seed: Math.random() * 100 });
         if (e.def.boss) this.bossDown = true;
+        // 時の澱（第三部 第4章）：倒れた場所を覚えておく（よみがえった敵は、もう澱にならない）
+        if (this.stage.sludge && !e.def.boss && !e.sludged && e.type) (this.graves = this.graves || []).push({ type: e.type, route: e.route, idx: e.idx, x: e.x, y: e.y, si: e.si, t: this.time });
         // 分裂する敵：倒すと小さな敵に分かれる
         if (e.def.split) (this._summons = this._summons || []).push({ from: e, type: e.def.split.e, n: e.def.split.n, quiet: true });
         // かつての仲間：倒れる時のひとこと
@@ -1106,6 +1131,32 @@ window.TD = window.TD || {};
         if (m > (this.unityMult || 1) + 1e-6) this.toast(`同じ旗の下で：味方全員の攻撃力+${Math.round((m - 1) * 100)}%`);
         this.unityMult = m;
       }
+      // 時の澱：一定時間ごとに、少し前に倒した敵がよみがえる
+      if (st.sludge && !this.rev) {
+        const sg = st.sludge;
+        if ((this.sludgeCd = (this.sludgeCd == null ? sg.first : this.sludgeCd) - dt) <= 0) {
+          this.sludgeCd = sg.every;
+          const gs = (this.graves || []).filter(g => this.time - g.t <= sg.window).slice(-sg.n);
+          this.graves = [];
+          for (const g of gs) {
+            this.spawn(g.type, g.si);
+            const m = this.enemies[this.enemies.length - 1];
+            m.route = g.route; m.idx = g.idx; m.x = g.x; m.y = g.y; m.sludged = true; m.hp = m.maxHp = Math.round(m.maxHp * sg.ratio);
+            this.totalEnemies++;
+            this.fx.push({ type: 'ring', x: m.x, y: m.y, r0: 24, r1: 4, t: 0, dur: 0.5, color: '#3a2a4a', width: 4 });
+          }
+          if (gs.length) this.toast(`時の澱……！ 倒した敵が${gs.length}体よみがえった`);
+        }
+      }
+      // クレアの巻き戻しに備えて、こちらの状態を0.5秒ごとに記録する（8秒ぶん）
+      if (this.enemies.some(e => !e.dead && e.def.rewind)) {
+        const hs = (this.snaps = this.snaps || []);
+        if (!hs.length || this.time - hs[hs.length - 1].t >= 0.5) {
+          hs.push({ t: this.time, mana: this.mana, units: new Map(this.units.filter(u => !u.temp).map(u => [u, { hp: u.hp, sp: u.sp }])),
+                    foes: new Map(this.enemies.filter(e => e.def.rewind).map(e => [e, e.hp])) });
+          while (hs.length && this.time - hs[0].t > 8) hs.shift();
+        }
+      }
       const vx = this.vortex;
       if (vx && this.time >= vx.first - 0.01 && this.time <= vx.until && (vx.cd -= dt) <= 0) {
         vx.cd = vx.every;
@@ -1194,7 +1245,7 @@ window.TD = window.TD || {};
       const def = TD.ENEMIES[type], route = this.routeFor(s || 0, g);
       const hp = Math.round(def.hp * this.stage.hpScale);
       const e = {
-        def, route, idx: 1, x: route[0].x, y: route[0].y, hp, maxHp: hp, atk: def.atk * this.stage.hpScale,
+        type, def, route, idx: 1, x: route[0].x, y: route[0].y, hp, maxHp: hp, atk: def.atk * this.stage.hpScale,
         size: def.size, cd: def.interval, blockedBy: null, passed: new Set(), frozen: 0, slowT: 0, flash: 0, walk: Math.random() * 6, si: s || 0, born: this.time, hist: [],
       };
       this.enemies.push(e);
@@ -1265,7 +1316,15 @@ window.TD = window.TD || {};
             (this._summons = this._summons || []).push({ from: e, type: sm.e, n: sm.n });
           }
         }
-        // 神ルミナ「封印の光」：一定時間ごとに配下を1人選んで封じる（攻撃力の一番高い者を狙う）
+        // 時の魔女クレア（第三部 第4章のボス）：予告のあと、こちらの配置・HP・スキルゲージ・魔力を数秒前に戻す（自分のHPも戻す）
+        if (e.def.rewind) {
+          const rw = e.def.rewind;
+          if (e.rwWarn > 0) { if ((e.rwWarn -= dt) <= 0) this.rewindAll(e, rw); }
+          else if ((e.rwCd = (e.rwCd == null ? rw.first : e.rwCd) - dt) <= 0) {
+            e.rwCd = rw.every; e.rwWarn = rw.warn;
+            this.toast(`クレアが時を巻き戻そうとしている……！（${rw.back}秒前へ）`);
+          }
+        }
         if (e.def.seal && this.units.length) {
           const sl = e.def.seal;
           if ((e.sealCd = (e.sealCd == null ? sl.first : e.sealCd) - dt) <= 0) {
