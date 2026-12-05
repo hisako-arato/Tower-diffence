@@ -448,7 +448,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
           ch === cur ? '進行中' : i.stars === i.sts.length * 3 ? 'COMPLETE' : '', () => qpush({ v: 'chapter', ch }), !i.open));
         if (unread) list.lastChild.insertAdjacentHTML('beforeend', '<span class="st-story">STORY</span>');
       }
-      list.insertAdjacentHTML('beforeend', `<div class="story-next">${finalCleared('king') && finalCleared('lumina') ? '第三部 第2章は近日公開予定です' : '――「結界の守り手」第二部 完結――'}</div>`);
+      list.insertAdjacentHTML('beforeend', `<div class="story-next">${finalCleared('king') && finalCleared('lumina') ? '第三部 第3章は近日公開予定です' : '――「結界の守り手」第二部 完結――'}</div>`);
     } else if (node.v === 'chapter') {
       list.insertAdjacentHTML('beforeend', `<div class="chapter-title">${esc(node.ch)}</div>`);
       TD.STAGES.forEach((st, i) => {
@@ -587,12 +587,14 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
   function lockedIn(st, id) {
     const d = TD.CHARS[id];
     if (st && st.banDark && (d.dark || id === TD.ANCIENT.hero)) return true;   // 第三部 第1章：六柱とリンは別の世界の支配者側
+    if (st && !st.gaiden && (st.ban || []).includes(id)) return true;   // ステージごとに使えないキャラ（第三部 第2章のルミナなど）
     if (st && st.gaiden) return !!(d.dark || id === TD.ANCIENT.hero || (d.rarity <= 5 && d.rarity > (st.maxR || 5)) || (st.ban || []).includes(id));
     if (d.gaiden && (!finalCleared('lumina') || (st && st.part === 2))) return true;
     return !!(st && st.lock && d.rarity <= st.lock && !d.dark && !(st.keep || []).includes(id));   // 闇の配下は去らない
   }
   // どの編成で出撃するか：外伝は外伝用（party3）、英雄が去る主ルートのステージは第二部用（party2）、それ以外は通常の編成
-  const partyKey = st => st && st.part === 3 ? 'party4' : st && st.gaiden ? 'party3' : st && st.lock ? 'party2' : 'party';
+  // 第三部：英雄だけの章（party4）と、六柱だけの章（party5）で編成を分ける
+  const partyKey = st => st && st.part === 3 ? (st.lock >= 5 ? 'party5' : 'party4') : st && st.gaiden ? 'party3' : st && st.lock ? 'party2' : 'party';
   function effParty(st) {
     const k = partyKey(st);
     if (k === 'party') return save.party;

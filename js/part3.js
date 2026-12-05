@@ -59,4 +59,53 @@ window.TD = window.TD || {};
         one('chaosBeast', 34, 0), { t: 40, e: 'chaosBrute', n: 3, gap: 2.0, s: 'all' }, { t: 52, e: 'ironGunner', n: 5, gap: 1.1, s: 'all' }, { t: 62, e: 'chaosHound', n: 10, gap: 0.5, s: 'all' },
       ] }),
   );
+
+  // ---------- 第2章 衰退の未来（ルミナが勝った世界） ----------
+  // 英雄たちは年老いて剣を置き、ルミナは弱った精霊の姿。戦えるのは、時の狭間から呼び出した六柱とリンだけ（lock 5・ルミナは ban）
+  // 衰退（decay）：時間が経つほど、魔力の増え方が落ちていく（最低で min 倍）
+  Object.assign(TD.ENEMIES, {
+    witherShade:     { name: '色褪せた影',   element: 'dark',  hp: 1000, atk: 100, def: 40,  speed: 0.5,  interval: 1.6, size: 12, shape: 'ghost' },
+    dustGuard:       { name: '朽ちた結界兵', element: 'light', hp: 2400, atk: 180, def: 160, speed: 0.3,  interval: 2.0, size: 16, shape: 'golem' },
+    sleepMoth:       { name: '眠りの蛾',     element: 'wind',  hp: 700,  atk: 70,  def: 10,  speed: 0.75, interval: 1.8, size: 11, shape: 'harpy', flying: true },
+    fadedApostle:    { name: '褪せた光の使徒', element: 'light', hp: 1300, atk: 140, def: 90, speed: 0.45, interval: 1.6, size: 13, shape: 'angel',
+                       healer: { every: 2.6, radius: 2.4, ratio: 0.08, keep: 0.12 } },
+    stagnationLord:  { name: '停滞の霧の主', element: 'light', hp: 26000, atk: 300, def: 200, speed: 0.14, interval: 2.0, size: 26, shape: 'boss', life: 10, boss: true,
+                       aoe: { every: 10, radius: 1.7, mult: 0.3, warn: 2.0 }, curse: { first: 8, every: 14, dur: 6, mult: 0.5 } },
+  });
+  const C2 = '第三部 第2章 衰退の未来';
+  const D = o => Object.assign({ part: 3, chapter: C2, lock: 5, ban: ['lumina_god'], lives: 10, mana: 28, hpScale: 4.3, reward: 200, recLv: 60,
+    decay: { start: 10, rate: 0.008, min: 0.35 } }, o);
+  TD.STAGES.push(
+    D({ id: 'Ⅲ2-1', name: '色褪せた王都', map: mapOf('1-5'),
+      brief: 'ルミナが勝った世界の王都です。英雄たちは剣を置き、戦えるのは六柱とリンだけです。この世界では「衰退」が進み、時間が経つほど魔力の増え方が落ちていきます。早めに守りを固めましょう。',
+      waves: [
+        { t: 3, e: 'witherShade', n: 6, gap: 1.0, s: 'alt' }, { t: 14, e: 'fadedApostle', n: 3, gap: 1.6, s: 'alt' }, { t: 24, e: 'witherShade', n: 8, gap: 0.8, s: 'alt' },
+        { t: 36, e: 'dustGuard', n: 2, gap: 2.5, s: 'alt' }, { t: 46, e: 'sleepMoth', n: 6, gap: 0.9, s: 'alt' }, { t: 56, e: 'witherShade', n: 10, gap: 0.6, s: 'alt' },
+      ] }),
+    D({ id: 'Ⅲ2-2', name: '眠る湖', map: mapOf('2-5'),
+      brief: '静まり返った湖。空を舞う「眠りの蛾」が、道を外れずに飛んでくるので、剣士や盾騎士では止められません。',
+      waves: [
+        { t: 3, e: 'sleepMoth', n: 6, gap: 0.9 }, { t: 12, e: 'witherShade', n: 6, gap: 0.9 }, { t: 22, e: 'fadedApostle', n: 4, gap: 1.4 },
+        { t: 32, e: 'sleepMoth', n: 8, gap: 0.7 }, { t: 44, e: 'dustGuard', n: 3, gap: 2.2 }, { t: 54, e: 'sleepMoth', n: 10, gap: 0.5 },
+      ] }),
+    D({ id: 'Ⅲ2-3', name: '結界の内側', theme: 'snow', map: mapOf('3-3'),
+      brief: '結界に守られすぎた雪の街。硬い「朽ちた結界兵」と、仲間を癒やす「褪せた光の使徒」が、二つの拠点へ向かってきます。',
+      waves: [
+        { t: 3, e: 'dustGuard', n: 3, gap: 2.2 }, { t: 12, e: 'fadedApostle', n: 4, gap: 1.4 }, { t: 22, e: 'witherShade', n: 8, gap: 0.8 },
+        { t: 34, e: 'dustGuard', n: 4, gap: 1.8 }, { t: 44, e: 'fadedApostle', n: 4, gap: 1.2 }, { t: 54, e: 'sleepMoth', n: 8, gap: 0.6 },
+      ] }),
+    D({ id: 'Ⅲ2-4', name: '年老いた英雄たち', theme: 'lava', map: mapOf('4-4'),
+      brief: '剣を置いた英雄たちが暮らす、冷えた火口の村です。衰退はさらに進み、魔力の増え方が早く落ちていきます。',
+      decay: { start: 6, rate: 0.011, min: 0.3 },
+      waves: [
+        { t: 3, e: 'witherShade', n: 8, gap: 0.8, s: 'alt' }, { t: 12, e: 'sleepMoth', n: 6, gap: 0.9, s: 2 }, { t: 22, e: 'dustGuard', n: 3, gap: 2.0, s: 'alt' },
+        { t: 32, e: 'fadedApostle', n: 4, gap: 1.3, s: 2 }, { t: 42, e: 'witherShade', n: 10, gap: 0.6, s: 'alt' }, { t: 54, e: 'dustGuard', n: 4, gap: 1.6, s: 'alt' },
+      ] }),
+    D({ id: 'Ⅲ2-5', name: '停滞の霧', theme: 'abyss', reward: 300, map: mapOf('5-4'),
+      brief: '世界から意志を吸い取る「停滞の霧」の中心です。霧の主は、ときどき「停滞の呪い」で味方全員の攻撃を遅くします。衰退と呪いが重なる前に、決着をつけましょう。',
+      waves: [
+        { t: 3, e: 'witherShade', n: 8, gap: 0.8, s: 'alt' }, { t: 14, e: 'fadedApostle', n: 4, gap: 1.4, s: 'alt' }, { t: 24, e: 'sleepMoth', n: 6, gap: 0.8, s: 'alt' },
+        one('stagnationLord', 32, 0), { t: 38, e: 'dustGuard', n: 4, gap: 1.8, s: 'alt' }, { t: 50, e: 'witherShade', n: 10, gap: 0.6, s: 'alt' }, { t: 60, e: 'fadedApostle', n: 4, gap: 1.2, s: 'alt' },
+      ] }),
+  );
 })();

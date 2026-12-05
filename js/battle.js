@@ -1025,7 +1025,7 @@ window.TD = window.TD || {};
     update(dt) {
       if (this.over) return;
       this.time += dt;
-      this.mana = Math.min(99, this.mana + dt);
+      this.mana = Math.min(99, this.mana + dt * this.manaRateMult());
       this.updateGimmicks(dt);
 
       for (const c of this.cards) if (c.state === 'cool' && (c.cd -= dt) <= 0) { c.state = 'ready'; c.cd = 0; }
@@ -1071,9 +1071,18 @@ window.TD = window.TD || {};
       this.checkEnd();
     }
 
+    // 衰退（第三部・ルミナが勝った世界）：時間が経つほど、魔力の増え方が落ちていく
+    manaRateMult() {
+      const d = this.stage.decay;
+      if (!d) return 1;
+      if (!this.decayToast && this.time >= d.start) { this.decayToast = true; this.toast('世界が衰えていく……魔力の増え方が少しずつ落ちていく'); }
+      return Math.max(d.min, 1 - Math.max(0, this.time - d.start) * d.rate);
+    }
+
     // ---------- ステージの仕掛け ----------
     updateGimmicks(dt) {
       const st = this.stage;
+      if (!this.rev && this.curseT > 0) this.curseT -= dt;   // 停滞の呪い（攻守反転では reverse.js 側で減らす）
       const vx = this.vortex;
       if (vx && this.time >= vx.first - 0.01 && this.time <= vx.until && (vx.cd -= dt) <= 0) {
         vx.cd = vx.every;
@@ -1252,6 +1261,15 @@ window.TD = window.TD || {};
           }
         }
         // 吹雪（グラキエスの残響）：一定時間ごとに、味方全員の射程を縮める
+        // 停滞の呪い（第三部 第2章のボス）：一定時間ごとに、味方全員の攻撃の速さが落ちる
+        if (e.def.curse) {
+          const cs = e.def.curse;
+          if ((e.curseCd = (e.curseCd == null ? cs.first : e.curseCd) - dt) <= 0) {
+            e.curseCd = cs.every; this.curseT = cs.dur; this.curseMult = cs.mult;
+            this.toast('停滞の呪い……！ しばらく攻撃が遅くなる');
+            this.fx.push({ type: 'flash', t: 0, dur: 0.6, color: 'rgba(160,160,170,' });
+          }
+        }
         if (e.def.blizzard) {
           const bz = e.def.blizzard;
           if ((e.blizT = (e.blizT == null ? bz.first : e.blizT) - dt) <= 0) {
@@ -1813,6 +1831,9 @@ window.TD = window.TD || {};
         g.fillStyle = '#ffd060'; g.font = 'bold 14px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🔥', b.cx * T + T / 2, b.cy * T + T / 2);
       }
       if (this.blizzardT > 0) { g.fillStyle = 'rgba(230,245,255,.18)'; g.fillRect(0, 0, W, H); }
+      // 衰退：時間が経つほど画面の色があせていく
+      if (this.stage.decay && this.time > this.stage.decay.start) { const k = 1 - this.manaRateMult(); g.fillStyle = `rgba(120,115,105,${Math.min(0.35, k * 0.5)})`; g.fillRect(0, 0, W, H); }
+      if (this.curseT > 0 && !this.rev) { g.fillStyle = 'rgba(90,90,100,.16)'; g.fillRect(0, 0, W, H); }
       for (const m of this.meteors) this.drawMeteor(g, m);
       for (const f of this.fx) this.drawFx(g, f);
       if (this.glow) this.drawGlow(g, this.glow);
