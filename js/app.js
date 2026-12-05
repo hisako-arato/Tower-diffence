@@ -448,7 +448,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
           ch === cur ? '進行中' : i.stars === i.sts.length * 3 ? 'COMPLETE' : '', () => qpush({ v: 'chapter', ch }), !i.open));
         if (unread) list.lastChild.insertAdjacentHTML('beforeend', '<span class="st-story">STORY</span>');
       }
-      list.insertAdjacentHTML('beforeend', `<div class="story-next">${finalCleared('king') && finalCleared('lumina') ? '第三部 第3章は近日公開予定です' : '――「結界の守り手」第二部 完結――'}</div>`);
+      list.insertAdjacentHTML('beforeend', `<div class="story-next">${finalCleared('king') && finalCleared('lumina') ? '第三部 第4章は近日公開予定です' : '――「結界の守り手」第二部 完結――'}</div>`);
     } else if (node.v === 'chapter') {
       list.insertAdjacentHTML('beforeend', `<div class="chapter-title">${esc(node.ch)}</div>`);
       TD.STAGES.forEach((st, i) => {
@@ -539,6 +539,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
       `<div class="brief-sec">出現する敵</div><ul class="enemy-list">${enemies}</ul>` +
       `<div class="brief-sec">出撃メンバー${st.lock >= 5 ? '' : `<small class="brief-stars${TD.partyValid(P) ? '' : ' over'}">副官以外の★ ${TD.partyStars(P)} / ${TD.ADJUTANT.starCap}・★6 ${TD.partyStar6(P)} / ${TD.MAX_STAR6}</small>`}</div><div class="brief-party">${party}</div>` +
       (goneN ? `<div class="brief-goals">⚠ 編成に、このステージで出撃できないキャラがいます。「編成する」から外すまで出撃できません</div>`
+        : st.unity ? `<div class="brief-goals">第3章用の編成で出撃します。英雄と六柱・リンを一緒に編成できます（★6は1人まで）。英雄側と闇側が1組並ぶごとに、味方全員の攻撃力+${Math.round(st.unity.per * 100)}%（最大+${Math.round(st.unity.max * 100)}%）</div>`
         : st.part === 3 ? `<div class="brief-goals">第三部用の編成で出撃します（ほかの編成とは別です）</div>`
         : st.gaiden ? `<div class="brief-goals">外伝用の編成で出撃します（ほかの編成とは別です）</div>`
         : st.lock ? `<div class="brief-goals">第二部用の編成で出撃します（第一部・イベントの編成とは別です）</div>` : '') +
@@ -593,8 +594,8 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
     return !!(st && st.lock && d.rarity <= st.lock && !d.dark && !(st.keep || []).includes(id));   // 闇の配下は去らない
   }
   // どの編成で出撃するか：外伝は外伝用（party3）、英雄が去る主ルートのステージは第二部用（party2）、それ以外は通常の編成
-  // 第三部：英雄だけの章（party4）と、六柱だけの章（party5）で編成を分ける
-  const partyKey = st => st && st.part === 3 ? (st.lock >= 5 ? 'party5' : 'party4') : st && st.gaiden ? 'party3' : st && st.lock ? 'party2' : 'party';
+  // 第三部：英雄だけの章（party4）、六柱だけの章（party5）、全員が同じ側に立つ章（party6）で編成を分ける
+  const partyKey = st => st && st.part === 3 ? (st.unity ? 'party6' : st.lock >= 5 ? 'party5' : 'party4') : st && st.gaiden ? 'party3' : st && st.lock ? 'party2' : 'party';
   function effParty(st) {
     const k = partyKey(st);
     if (k === 'party') return save.party;
@@ -602,6 +603,11 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
       const p = [];
       const add = id => { if (p.length < 6 && owns(id) && !p.includes(id) && !lockedIn(st, id) && (st.lock >= 5 || TD.partyValid([...p, id]))) p.push(id); };
       if (k === 'party3') add('lumina_god');
+      else if (k === 'party6') {   // 英雄側と闇側（六柱・リン）を交互に入れる（★6は1人まで・★の合計の上限はいつも通り）
+        const hs = (save.party4 && save.party4.length ? save.party4 : save.party).filter(id => !TD.CHARS[id].dark && id !== TD.ANCIENT.hero);
+        const ds = [TD.ANCIENT.hero, ...(save.party5 || []), ...save.owned.filter(id => TD.CHARS[id].dark)];
+        for (let i = 0; i < 6; i++) { if (hs[i]) add(hs[i]); const n = p.length; ds.forEach(id => { if (p.length === n) add(id); }); }
+      }
       else { save.owned.filter(id => TD.CHARS[id].dark).forEach(add); add(TD.ANCIENT.hero); }
       save.party.forEach(add);
       save.owned.slice().sort((a, b) => TD.CHARS[b].rarity - TD.CHARS[a].rarity).forEach(add);

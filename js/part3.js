@@ -108,4 +108,47 @@ window.TD = window.TD || {};
         one('stagnationLord', 32, 0), { t: 38, e: 'dustGuard', n: 4, gap: 1.8, s: 'alt' }, { t: 50, e: 'witherShade', n: 10, gap: 0.6, s: 'alt' }, { t: 60, e: 'fadedApostle', n: 4, gap: 1.2, s: 'alt' },
       ] }),
   );
+  // ---------- 第3章 同じ旗の下で（時の狭間） ----------
+  // 二つの世界の記憶から、英雄と六柱、ルミナとリンが呼び寄せられ、初めて全員が同じ側に立つ（編成は party6。★6は1人まで・★の合計の上限はいつも通り）
+  // 同じ旗の下で（unity）：配置中の英雄側と闇側（六柱・リン）が1組並ぶごとに、味方全員の攻撃力アップ
+  TD.ENEMIES.kingShade = Object.assign({}, TD.ENEMIES.theKing, { name: '王の残影', hp: 18000, atk: 340, life: 10, summon: { first: 8, every: 13, e: 'chaosHound', n: 2 } });
+  TD.ENEMIES.godShade = Object.assign({}, TD.ENEMIES.luminaGod, { name: '神の残影', hp: 17000, atk: 320, life: 10, summon: { first: 10, every: 15, e: 'fadedApostle', n: 1 } });
+  const twoWorlds = ['chaosHound', 'ironSoldier', 'chaosWisp', 'witherShade', 'sleepMoth', 'fadedApostle'];
+  const C3 = '第三部 第3章 同じ旗の下で';
+  const U = o => Object.assign({ part: 3, chapter: C3, unity: { per: 0.06, max: 0.3 }, lives: 10, mana: 28, hpScale: 4.4, reward: 200, recLv: 60 }, o);
+  TD.STAGES.push(
+    U({ id: 'Ⅲ3-1', name: '呼び寄せられた者たち', theme: 'abyss', map: mapOf('2-4'),
+      brief: '時の狭間に、二つの世界の英雄と六柱、ルミナとリンが呼び寄せられました。この章では英雄と六柱を一緒に編成できます（★6は1人まで）。英雄側と闇側（六柱・リン）が並んで戦うほど、味方全員の攻撃力が上がります。',
+      waves: [
+        { t: 3, e: 'chaosHound', n: 6, gap: 0.8 }, { t: 12, e: 'witherShade', n: 6, gap: 0.9 }, { t: 22, e: 'ironSoldier', n: 4, gap: 1.5 },
+        { t: 32, e: 'sleepMoth', n: 6, gap: 0.9 }, { t: 42, e: 'echoKnight', n: 4, gap: 1.6 }, { t: 54, e: 'chaosHound', n: 10, gap: 0.5 },
+      ] }),
+    U({ id: 'Ⅲ3-2', name: '剣と刃', immortal: true, theme: 'snow', map: mapOf('3-5'),
+      brief: '混沌の世界の記憶が流れ込む雪原です。ここでは敵が死ねません。ボス以外の敵は、一度倒しても起き上がります。リディアとリンが、初めて同じ戦場に立ちます。',
+      waves: [
+        { t: 3, e: 'ironSoldier', n: 4, gap: 1.5, s: 'alt' }, { t: 12, e: 'chaosHound', n: 6, gap: 0.8, s: 'alt' }, { t: 22, e: 'ironGunner', n: 4, gap: 1.3, s: 'alt' },
+        { t: 34, e: 'chaosBrute', n: 2, gap: 2.5, s: 'alt' }, { t: 44, e: 'chaosWisp', n: 6, gap: 0.9, s: 'alt' }, { t: 56, e: 'ironSoldier', n: 6, gap: 1.0, s: 'alt' },
+      ] }),
+    U({ id: 'Ⅲ3-3', name: '天秤と炎', theme: 'lava', map: mapOf('4-3'),
+      decay: { start: 15, rate: 0.006, min: 0.5 },
+      brief: '衰退の世界の記憶が流れ込む火口です。時間が経つと魔力の増え方が落ちていきます（第2章ほどではありません）。仲間を癒やす光の使徒と、硬い結界兵が、二つの火口から向かってきます。',
+      waves: [
+        { t: 3, e: 'witherShade', n: 8, gap: 0.8, s: 'alt' }, { t: 14, e: 'fadedApostle', n: 3, gap: 1.6, s: 'alt' }, { t: 24, e: 'dustGuard', n: 3, gap: 2.0, s: 'alt' },
+        { t: 34, e: 'chaosBrute', n: 2, gap: 2.5, s: 'alt' }, { t: 44, e: 'fadedApostle', n: 4, gap: 1.2, s: 'alt' }, { t: 54, e: 'witherShade', n: 10, gap: 0.6, s: 'alt' },
+      ] }),
+    U({ id: 'Ⅲ3-4', name: '二つの記憶', theme: 'abyss', map: mapOf('4-5'),
+      vortex: { frac: 0.5, first: 16, every: 3.5, until: 56, pool: twoWorlds },
+      decay: { start: 20, rate: 0.006, min: 0.5 },
+      brief: '混沌と衰退、二つの世界の記憶がぶつかり合う場所です。道の途中に「記憶の渦」が開き、どちらの世界の敵が出てくるか分かりません。魔力の増え方も、時間とともに少しずつ落ちていきます。',
+      waves: [
+        { t: 3, e: 'chaosHound', n: 6, gap: 0.8 }, { t: 12, e: 'witherShade', n: 6, gap: 0.9 }, { t: 24, e: 'ironGunner', n: 4, gap: 1.3 },
+        { t: 36, e: 'dustGuard', n: 3, gap: 2.0 }, { t: 46, e: 'chaosBrute', n: 3, gap: 2.0 }, { t: 58, e: 'sleepMoth', n: 8, gap: 0.6 },
+      ] }),
+    U({ id: 'Ⅲ3-5', name: '王と神の残影', theme: 'abyss', reward: 300, map: mapOf('5-5'),
+      brief: '時の狭間の奥で、二つの結末の主「王の残影」と「神の残影」が同時に現れます。王の残影は猟犬を、神の残影は光の使徒を呼び続けます。全員の力を合わせて、二つの影を越えましょう。',
+      waves: [
+        { t: 3, e: 'chaosHound', n: 6, gap: 0.8 }, { t: 12, e: 'witherShade', n: 6, gap: 0.9 }, { t: 22, e: 'ironSoldier', n: 4, gap: 1.4 },
+        one('kingShade', 30), one('godShade', 38), { t: 46, e: 'chaosBrute', n: 3, gap: 2.0 }, { t: 56, e: 'fadedApostle', n: 4, gap: 1.2 }, { t: 66, e: 'chaosHound', n: 10, gap: 0.5 },
+      ] }),
+  );
 })();

@@ -874,6 +874,12 @@ window.TD = window.TD || {};
       if (u.def.unique && u.def.unique.fullRange) return Math.hypot(COLS, ROWS);   // クレア：ビームは画面いっぱいに届く
       const p = this.pas(u, 'range'); return u.def.range * (p ? p.mult : 1) * (this.blizzardT > 0 ? this.blizzardMult : 1) * (this.grid[u.cy] && this.grid[u.cy][u.cx] === 'z' ? 1.2 : 1); }   // 聖域：射程1.2倍   // blizzard：グラキエスの吹雪
     splashOf(u) { const p = this.pas(u, 'splash'), q = u.def.unique && u.def.unique.splashMult; return u.def.splash ? u.def.splash * (p ? p.mult : 1) * (q || 1) : 0; }
+    // 同じ旗の下で：配置中の「英雄側」と「闇側（六柱・リン）」の組の数（少ない方の人数）
+    unityPairs() {
+      let l = 0, d = 0;
+      for (const u of this.units) { const id = u.card && u.card.id; if (!id) continue; if (u.def.dark || id === TD.ANCIENT.hero) d++; else l++; }
+      return Math.min(l, d);
+    }
     atkOf(u) {
       let a = u.def.atk * (u.buff && u.buff.atk ? u.buff.atk : 1) * (u.atkUpT > 0 ? u.atkUpMult : 1);
       const pr = this.pas(u, 'pride');
@@ -883,6 +889,7 @@ window.TD = window.TD || {};
       for (const o of this.units) { const p = this.pas(o, 'adjAtk'); if (p && o !== u && Math.abs(o.cx - u.cx) <= 1 && Math.abs(o.cy - u.cy) <= 1) adj = Math.max(adj, p.mult); }
       // エテルナ「星辰の玉座」：配置中、ほかの味方全員の攻撃力アップ（重複しない）
       for (const o of this.units) if (o !== u && o.def && o.def.unique && o.def.unique.type === 'empressAura') { a *= o.def.unique.mult; break; }
+      if (this.unityMult > 1 && u.card) a *= this.unityMult;   // 同じ旗の下で
       return a * adj * (this.grid[u.cy] && this.grid[u.cy][u.cx] === 'z' ? 1.3 : 1);   // 聖域のマス：攻撃（回復）1.3倍
     }
     defOf(u) {
@@ -1094,6 +1101,11 @@ window.TD = window.TD || {};
     updateGimmicks(dt) {
       const st = this.stage;
       if (!this.rev && this.curseT > 0) this.curseT -= dt;   // 停滞の呪い（攻守反転では reverse.js 側で減らす）
+      if (st && st.unity && !this.rev) {   // 同じ旗の下で：英雄側と闇側（六柱・リン）が並ぶほど、味方全員の攻撃力アップ
+        const pairs = this.unityPairs(), m = 1 + Math.min(st.unity.per * pairs, st.unity.max);
+        if (m > (this.unityMult || 1) + 1e-6) this.toast(`同じ旗の下で：味方全員の攻撃力+${Math.round((m - 1) * 100)}%`);
+        this.unityMult = m;
+      }
       const vx = this.vortex;
       if (vx && this.time >= vx.first - 0.01 && this.time <= vx.until && (vx.cd -= dt) <= 0) {
         vx.cd = vx.every;
@@ -1845,6 +1857,11 @@ window.TD = window.TD || {};
       // 衰退：時間が経つほど画面の色があせていく
       if (this.stage.decay && this.time > this.stage.decay.start) { const k = 1 - this.manaRateMult(); g.fillStyle = `rgba(120,115,105,${Math.min(0.35, k * 0.5)})`; g.fillRect(0, 0, W, H); }
       if (this.curseT > 0 && !this.rev) { g.fillStyle = 'rgba(90,90,100,.16)'; g.fillRect(0, 0, W, H); }
+      if (this.unityMult > 1) {   // 同じ旗の下で：今の攻撃力アップを画面の右下に出す
+        g.font = 'bold 12px sans-serif'; g.textAlign = 'right'; g.textBaseline = 'bottom';
+        g.fillStyle = 'rgba(0,0,0,.55)'; g.fillText(`⚑ 同じ旗の下で 攻撃+${Math.round((this.unityMult - 1) * 100)}%`, W - 5, H - 3);
+        g.fillStyle = '#ffd86a'; g.fillText(`⚑ 同じ旗の下で 攻撃+${Math.round((this.unityMult - 1) * 100)}%`, W - 6, H - 4);
+      }
       for (const m of this.meteors) this.drawMeteor(g, m);
       for (const f of this.fx) this.drawFx(g, f);
       if (this.glow) this.drawGlow(g, this.glow);
