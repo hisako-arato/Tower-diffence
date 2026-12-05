@@ -206,13 +206,13 @@ TD.CHARS = {
     lines: { deploy: 'お薬の時間ですよ～？', skill: '特製の秘薬、みんなでどうぞ♪' },
   },
   shigure: {
-    name: 'シグレ', title: '番傘の狙撃手', rarity: 4, kind: 'tech', element: 'water', role: 'archer',
-    unique: { name: '雨宿りの番傘', type: 'aoeHalf', mult: 0.5, party: true, short: 'ボス範囲攻撃半減', desc: '出撃メンバーにいると、ボスの範囲攻撃で受けるダメージが半分になる' },
+    name: 'シグレ', title: '時雨の射手', rarity: 4, kind: 'tech', element: 'water', role: 'archer',
+    unique: { name: '雨宿りの水衣', type: 'aoeHalf', mult: 0.5, party: true, short: 'ボス範囲攻撃半減', desc: '出撃メンバーにいると、ボスの範囲攻撃で受けるダメージが半分になる' },
     cost: 9, hp: 825, atk: 85, def: 20, interval: 1.0, range: 3.4, redeploy: 25,
-    profile: '仕込み銃の番傘を携えた流しの用心棒。雨の日にだけ、ふらりと現れる。',
-    skill: { name: '時雨の番傘', type: 'barrier', sp: 26, dur: 8, mult: 2, reduce: 0.3,
+    profile: '水をまとう弓を携えた流しの用心棒。雨の日にだけ、ふらりと現れる。放つ矢は、降りしきる時雨のように途切れない。',
+    skill: { name: '時雨の水矢', type: 'barrier', sp: 26, dur: 8, mult: 2, reduce: 0.3,
              desc: '射程内の敵全員に攻撃力200%の連射。8秒間、配置中の味方全員の受けるダメージを30%軽減' },
-    lines: { deploy: '……雨の匂いがするねぇ', skill: '傘の内は、安全さ' },
+    lines: { deploy: '……雨の匂いがするねぇ', skill: '水の帳の内は、安全さ' },
   },
 
   aster: {
@@ -322,6 +322,17 @@ TD.CHARS = {
     unique: { name: '紅玉の光線', type: 'beamShot', mult: 1.3, width: 0.8, every: 3, bigMult: 2, color: '#ff6a4a', fullRange: true,
               desc: '通常攻撃が、画面のどこにいる敵にも届くビームになる（直線上の敵すべてに攻撃力130%）。3回に1回は、太さとダメージが2倍の「紅玉の大光線」になる' },
     lines: { deploy: '……呼んだのは、あなた？ いいわ、少しだけ付き合ってあげる', skill: '時よ、巻き戻りなさい――' },
+  },
+  // ---------- 真の隠された英雄（★6・召喚の儀で時の欠片を100個集めると現れる。TD.SECRET_HERO） ----------
+  eterna: {
+    name: 'エテルナ', title: '永夜の女帝', rarity: 6, secret: true, element: 'dark', role: 'mage',
+    cost: 22, hp: 3300, atk: 320, def: 85, interval: 2.0, range: 3.0, splash: 1.0, redeploy: 35,
+    profile: '時が生まれるより前から、星の玉座に座り続けている女帝。時の欠片は、彼女の夢のかけら。退屈しのぎに、召喚士の呼び声に応えた。',
+    unique: { name: '星辰の玉座', type: 'empressAura', mult: 1.2,
+              desc: '配置されている間、ほかの味方全員の攻撃力が20%上がる' },
+    skill: { name: '終わらない夜', type: 'starChain', sp: 34, mult: 2.5, bind: 3, bossBind: 1.5,
+             desc: 'フィールドの敵すべてを星の鎖で3秒間縛り（ボスは1.5秒）、攻撃力250%のダメージを与える' },
+    lines: { deploy: 'ひざまずかなくていいわ。……今は、あなたの夜だもの', skill: '星よ、縛りなさい。夜は、まだ終わらない' },
   },
   ciel: {
     name: 'シエル', title: '王城の星詠みメイド', rarity: 4, kind: 'tech', eventOnly: true, element: 'light', role: 'mage',

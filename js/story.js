@@ -1209,40 +1209,46 @@ TD.STORY['外5-1-post'] = {
   ],
 };
 
-// ===================== 隠された英雄（時の欠片を集めるたびに流れる、声だけのショートストーリー） =====================
-// 隠しキャラ（TD.SECRET_HERO）が決まったら、台詞をそのキャラに合わせて書き直す。今は仮の台詞。
+// ===================== 真の隠された英雄（時の欠片を集めるたびに流れる、声だけのショートストーリー） =====================
+// 隠しキャラ：永夜の女帝 エテルナ（TD.SECRET_HERO）。時の欠片は、時が生まれる前から眠る彼女の夢のかけら
 // 30・60・90個は名前を伏せた声（secret_voice）、100個は加入の場面（secret_hero ＝ TD.SECRET_HERO のキャラ）
 TD.STORY['secret-30'] = {
-  title: '時の欠片　眠りの底の声', chapter: 'secret',
+  title: '時の欠片　星の底の声', chapter: 'secret',
   lines: [
-    [null, '召喚陣の奥で、何かが小さく軋んだ。', { bg: 'void' }],
-    ['secret_voice', '……誰？ わたしを起こそうとしているのは。'],
+    [null, '召喚陣の奥で、星がひとつ、ことりと落ちる音がした。', { bg: 'void' }],
+    ['secret_voice', '……あら。わたしの夢を拾い集めているのは、どなた？'],
+    ['secret_voice', '時の魔女でも、神でもないのね。……ただの召喚士。ふふ、珍しい'],
   ],
 };
 TD.STORY['secret-60'] = {
-  title: '時の欠片　近づく気配', chapter: 'secret',
+  title: '時の欠片　玉座の気配', chapter: 'secret',
   lines: [
-    [null, '召喚陣の光が、ほんの一瞬、ゆらいだ。', { bg: 'void', fx: 'flash' }],
-    ['secret_voice', 'あなた、しつこいのね。でも、嫌いじゃないわ。'],
+    [null, '召喚陣の光が、夜空の色に染まった。鎖が擦れるような、かすかな音。', { bg: 'void', fx: 'flash' }],
+    ['secret_voice', '時が生まれる前から、わたしはここに座っているの。王も、神も、魔女も……みんな、わたしの夜の中で生まれたのよ'],
+    ['secret_voice', 'それでも、あなたは手を伸ばすのね。……いいわ、続けなさい'],
   ],
 };
 TD.STORY['secret-90'] = {
-  title: '時の欠片　扉の向こう', chapter: 'secret',
+  title: '時の欠片　夜明け前', chapter: 'secret',
   lines: [
-    [null, '召喚陣の中心に、光がにじむ。', { bg: 'void' }],
-    ['secret_voice', 'もうすぐ会えるわね、召喚士さん。最後のひとかけらを、あなたの手で。'],
+    [null, '召喚陣の中心に、星の玉座の影が浮かび上がる。', { bg: 'void' }],
+    ['secret_voice', 'あとほんの少しで、わたしの夢はひとつに戻る'],
+    ['secret_voice', '目を覚ましたら、退屈させないでちょうだいね。……{name}'],
   ],
 };
 TD.STORY['secret-100'] = {
-  title: '時の欠片　目覚め', chapter: 'secret',
+  title: '時の欠片　永夜の女帝', chapter: 'secret',
   lines: [
-    [null, '百の欠片がそろった瞬間、召喚陣がまばゆく輝いた。', { bg: 'void', fx: 'flash' }],
-    ['secret_hero', '……呼んだのは、あなた？'],
+    [null, '百の欠片がそろった瞬間、召喚陣が満天の星に変わった。', { bg: 'void', fx: 'flash' }],
+    [null, '星の玉座に、ひとりの女帝が頬杖をついて座っていた。'],
+    ['secret_hero', 'はじめまして、召喚士。わたしはエテルナ。時より古い夜の主'],
+    ['secret_hero', 'ひざまずかなくていいわ。わたしを起こしたのはあなただもの。……今は、あなたの夜よ'],
+    [null, '永夜の女帝 エテルナが仲間になった！'],
   ],
 };
 // 隠しキャラが決まっている時だけ、話者とストーリー一覧に加える
 if (TD.SECRET_HERO && TD.CHARS[TD.SECRET_HERO]) {
-  TD.SPEAKERS.secret_voice = { name: '？？？', stand: false };
+  TD.SPEAKERS.secret_voice = { name: '？？？', stand: false };   // 声だけ（姿は見せない）
   TD.SPEAKERS.secret_hero = { char: TD.SECRET_HERO };
 }
 

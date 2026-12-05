@@ -40,7 +40,7 @@
 | lumina_god.webp | ルミナ（神の姿・第二部） | AI生成（背景除去：BiRefNet-general） |
 | astrea.webp | 天秤の災厄 アストレア（第二部） | AI生成（背景除去：BiRefNet-general。左上の文字は消去） |
 | argos.webp | 千眼の災厄 アルゴス（第二部） | AI生成（背景除去：BiRefNet-general） |
-| kurena.webp | 時の魔女 クレア（★6・火・魔導士。隠された英雄） | AI生成（背景除去：BiRefNet-general） |
+| kurena.webp | 時の魔女 クレア（★6・火・魔導士。第三部で仲間になる） | AI生成（背景除去：BiRefNet-general） |
 | noel.webp | 星屑の聖女 ノエル（★4・光・僧侶。フィンと差し替え） | AI生成（背景は透過済みのものをそのまま使用） |
 | leviath.webp | 氷鱗の災厄 リヴァイア（第一部の敵・第二部） | AI生成（背景除去：BiRefNet-general） |
 | ordra.webp | 原初の災厄 オルドラ（第一部の敵・第二部） | AI生成（背景除去：BiRefNet-general） |
@@ -49,5 +49,5 @@
 | nox.webp | ノクス（★4 闇・剣士） | AI生成（背景除去：BiRefNet-general、短剣は元画像から手作業で復元） |
 | ciel.webp | シエル（★4 光・魔導士、イベント限定） | AI生成（背景除去：BiRefNet） |
 | chloe.webp | クロエ（★4 闇・盾、イベント限定） | AI生成（背景除去：BiRefNet） |
-
-シグレ（★4 水・弓）は画像を使わず、SVGのオリジナルアート（番傘・雨）で描画しています。
+| eterna.webp | 永夜の女帝 エテルナ（★6・闇・魔導士。真の隠された英雄） | AI生成（背景除去：BiRefNet-general） |
+| shigure.webp | 時雨の射手 シグレ（★4・水・弓。番傘のSVGアートから差し替え） | AI生成（背景除去：BiRefNet-general。元画像は透過の市松模様が描き込まれていたため、水の帯の中に模様が少し残る） |

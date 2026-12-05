@@ -606,6 +606,15 @@ window.TD = window.TD || {};
           u.buff = Object.assign({}, s, { type: 'guard', noBlock: true }); u.buffT = s.dur;
           this.fx.push({ type: 'ring', x: u.x, y: u.y, r0: 10, r1: s.radius * T, t: 0, dur: 0.7, color: '#ffb04a', width: 7 });
           break;
+        case 'starChain': {   // エテルナ「終わらない夜」：フィールドの敵すべてを星の鎖で縛り、ダメージ
+          for (const e of alive) {
+            e.frozen = Math.max(e.frozen, e.def.boss ? s.bossBind : s.bind); e.bound = true;
+            this.hit(u, e, this.atkOf(u) * s.mult);
+            this.fx.push({ type: 'ring', x: e.x, y: e.y, r0: 4, r1: 22, t: 0, dur: 0.6, color: '#c8a0ff', width: 3 });
+          }
+          this.fx.push({ type: 'flash', t: 0, dur: 0.8, color: 'rgba(60,20,120,' });
+          break;
+        }
         case 'meteor':   // 一定時間、フィールドにランダムに隕石を降らせる
           this.showers.push({ src: u, s, t: 0, next: 0.2, burst: star5 ? { src: u, total: 0, n: 0 } : null });
           break;
@@ -872,6 +881,8 @@ window.TD = window.TD || {};
       // 隊長の号令：隣接（8方向）の味方の攻撃力アップ（自分は対象外・重複しない）
       let adj = 1;
       for (const o of this.units) { const p = this.pas(o, 'adjAtk'); if (p && o !== u && Math.abs(o.cx - u.cx) <= 1 && Math.abs(o.cy - u.cy) <= 1) adj = Math.max(adj, p.mult); }
+      // エテルナ「星辰の玉座」：配置中、ほかの味方全員の攻撃力アップ（重複しない）
+      for (const o of this.units) if (o !== u && o.def && o.def.unique && o.def.unique.type === 'empressAura') { a *= o.def.unique.mult; break; }
       return a * adj * (this.grid[u.cy] && this.grid[u.cy][u.cx] === 'z' ? 1.3 : 1);   // 聖域のマス：攻撃（回復）1.3倍
     }
     defOf(u) {

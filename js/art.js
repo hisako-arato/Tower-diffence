@@ -22,6 +22,8 @@ TD.CUSTOM_ART = {
   lumina_god: { src: 'assets/chars/lumina_god.webp', ratio: 0.989, face: [0.49, 0.15, 0.12] },
   noel:       { src: 'assets/chars/noel.webp',       ratio: 1.081, face: [0.48, 0.09, 0.14] },
   kurena:     { src: 'assets/chars/kurena.webp',     ratio: 0.988, face: [0.49, 0.14, 0.2] },
+  eterna:     { src: 'assets/chars/eterna.webp',     ratio: 1.0,   face: [0.5, 0.155, 0.13] },
+  shigure:    { src: 'assets/chars/shigure.webp',    ratio: 1.023, face: [0.49, 0.155, 0.15] },
   astrea:     { src: 'assets/chars/astrea.webp',     ratio: 1.475, face: [0.57, 0.11, 0.16] },
   argos:      { src: 'assets/chars/argos.webp',      ratio: 1.021, face: [0.49, 0.15, 0.11] },
   leviath:    { src: 'assets/chars/leviath.webp',    ratio: 1.36,  face: [0.47, 0.17, 0.14] },
