@@ -1,6 +1,6 @@
 // オフライン対応用サービスワーカー
 // ファイルを更新したら VERSION を上げると、古いキャッシュが入れ替わる。
-const VERSION = 'v13.15.1';
+const VERSION = 'v14.0.0';
 const CACHE = 'kekkai-' + VERSION;
 const ASSETS = [
   './',
@@ -14,6 +14,7 @@ const ASSETS = [
   './js/battle.js',
   './js/reverse.js',
   './js/gaiden.js',
+  './js/part3.js',
   './js/live.js',
   './js/story.js',
   './js/app.js',

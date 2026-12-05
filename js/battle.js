@@ -56,6 +56,10 @@ window.TD = window.TD || {};
       this.tunnels = [];   // 地中を進んでいる敵
       this.bridgeUp = false; this.bridgeT = stage.bridge ? stage.bridge.first : 0;
       this.fogCd = stage.fog ? stage.fog.first : 0;
+      // 混沌の渦：道の途中に開き、一定時間ごとにランダムな種類の敵を吐き出す
+      this.vortex = stage.vortex ? (() => { const v = stage.vortex, r = this.routeFor(v.from || 0), pt = r[Math.max(1, Math.min(r.length - 2, Math.floor(r.length * v.frac)))];
+        const tile = [Math.floor(pt.x / T), Math.floor(pt.y / T)]; this.spawns.push(tile);
+        return Object.assign({ idx: this.spawns.length - 1, x: pt.x, y: pt.y, cd: v.first, spawned: 0 }, v); })() : null;
       this.buildEvents = (waves, t0) => {
         const ev = [];
         for (const w of waves) for (let i = 0; i < w.n; i++) ev.push({ t: t0 + w.t + i * w.gap, e: w.e, s: sIdx(w.s, i), g: w.g });
@@ -751,6 +755,14 @@ window.TD = window.TD || {};
         g.fillStyle = `rgba(255,${120 + Math.sin(t * 3 + x) * 40},40,.55)`; g.fillRect(px + 3, py + 3, T - 6, T - 6);
         g.strokeStyle = '#3a2410'; g.lineWidth = 3; g.beginPath(); g.moveTo(px + 2, py + 2); g.lineTo(px + T - 2, py + T - 2); g.stroke();
       }
+      // 混沌の渦
+      if (this.vortex && this.vortex.open && this.time <= this.vortex.until) {
+        const v = this.vortex;
+        for (let k = 0; k < 3; k++) {
+          g.strokeStyle = `rgba(255,${60 + k * 40},${140 + k * 30},${0.8 - k * 0.2})`; g.lineWidth = 3;
+          g.beginPath(); g.arc(v.x, v.y, 8 + k * 6, t * (3 - k) + k, t * (3 - k) + k + Math.PI * 1.3); g.stroke();
+        }
+      }
       // ワープ門
       for (const w of this.warps) for (const p of [w.a, w.b]) {
         const r = 14 + Math.sin(t * 4) * 2;
@@ -935,6 +947,13 @@ window.TD = window.TD || {};
     }
 
     checkKill(e) {
+      // 不死（第三部・王が勝った世界）：ボス以外の敵は、一度だけ倒れても起き上がる
+      if (e.hp <= 0 && !e.dead && this.stage.immortal && !e.def.boss && !e.revived) {
+        e.revived = true; e.hp = Math.round(e.maxHp * 0.5); e.frozen = Math.max(e.frozen, 1.2); e.bound = false;
+        this.pop(e.x, e.y - e.size - 12, '不死', '#ff8a8a', { size: 11 });
+        this.fx.push({ type: 'ring', x: e.x, y: e.y, r0: 22, r1: 4, t: 0, dur: 0.5, color: '#ff5a5a', width: 3 });
+        return;
+      }
       if (e.hp <= 0 && !e.dead) {
         e.dead = true;
         this.killed++;
@@ -1055,6 +1074,14 @@ window.TD = window.TD || {};
     // ---------- ステージの仕掛け ----------
     updateGimmicks(dt) {
       const st = this.stage;
+      const vx = this.vortex;
+      if (vx && this.time >= vx.first - 0.01 && this.time <= vx.until && (vx.cd -= dt) <= 0) {
+        vx.cd = vx.every;
+        if (!vx.open) { vx.open = true; this.toast('混沌の渦が開いた！ 何が出てくるか分からない'); this.shake(4, 0.3); }
+        const type = vx.pool[Math.floor(Math.random() * vx.pool.length)];
+        this.spawn(type, vx.idx); this.totalEnemies++; vx.spawned++;
+        this.fx.push({ type: 'ring', x: vx.x, y: vx.y, r0: 4, r1: 26, t: 0, dur: 0.45, color: '#ff4a8a', width: 4 });
+      }
       // 跳ね橋：一定時間ごとに上がり、その間は敵が橋の手前で待つ
       if (st.bridge && (this.bridgeT -= dt) <= 0) {
         this.bridgeUp = !this.bridgeUp;
@@ -1103,6 +1130,7 @@ window.TD = window.TD || {};
       if (st.survive || st.bossOnly) return;
       if (st.escort && !this.escortArrived) return;                                // 護衛：馬車が着くまでは終わらない
       if (this._summons || this.tunnels.length) return;                           // 分裂・地中の敵が残っている
+      if (this.vortex && this.time <= this.vortex.until) return;                   // 混沌の渦が開いている間は終わらない
       if (this.evIdx >= this.events.length && !this.enemies.length) {
         const P = this.stage.phases;
         if (P && this.phase < P.length - 1) this.nextPhase();
