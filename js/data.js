@@ -325,13 +325,13 @@ TD.CHARS = {
   },
   // ---------- 真の隠された英雄（★6・召喚の儀で時の欠片を100個集めると現れる。TD.SECRET_HERO） ----------
   eterna: {
-    name: 'エテルナ', title: '永夜の女帝', rarity: 6, secret: true, element: 'dark', role: 'mage',
-    cost: 22, hp: 3300, atk: 320, def: 85, interval: 2.0, range: 3.0, splash: 1.0, redeploy: 35,
+    name: 'エテルナ', title: '永夜の女帝', rarity: 6, secret: true, element: 'water', role: 'shield',
+    cost: 22, hp: 6000, atk: 180, def: 300, interval: 1.4, range: 1.3, block: 4, redeploy: 40,
     profile: '時が生まれるより前から、星の玉座に座り続けている女帝。時の欠片は、彼女の夢のかけら。退屈しのぎに、召喚士の呼び声に応えた。',
-    unique: { name: '星辰の玉座', type: 'empressAura', mult: 1.2,
-              desc: '配置されている間、ほかの味方全員の攻撃力が20%上がる' },
-    skill: { name: '終わらない夜', type: 'starChain', sp: 34, mult: 2.5, bind: 3, bossBind: 1.5,
-             desc: 'フィールドの敵すべてを星の鎖で3秒間縛り（ボスは1.5秒）、攻撃力250%のダメージを与える' },
+    unique: { name: '星辰の玉座', type: 'chainBlock', radius: 1.5,
+              desc: '星の鎖で、周囲（1.5マス）にいる敵全員をブロックする（ブロック数の上限なし。飛んでいる敵は除く）' },
+    skill: { name: '終わらない夜', type: 'starChain', sp: 30, mult: 3.5, bind: 4, bossBind: 2,
+             desc: 'フィールドの敵すべてを星の鎖で4秒間縛り（ボスは2秒）、攻撃力350%のダメージを与える' },
     lines: { deploy: 'ひざまずかなくていいわ。……今は、あなたの夜だもの', skill: '星よ、縛りなさい。夜は、まだ終わらない' },
   },
   ciel: {

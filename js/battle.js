@@ -910,8 +910,6 @@ window.TD = window.TD || {};
       // 隊長の号令：隣接（8方向）の味方の攻撃力アップ（自分は対象外・重複しない）
       let adj = 1;
       for (const o of this.units) { const p = this.pas(o, 'adjAtk'); if (p && o !== u && Math.abs(o.cx - u.cx) <= 1 && Math.abs(o.cy - u.cy) <= 1) adj = Math.max(adj, p.mult); }
-      // エテルナ「星辰の玉座」：配置中、ほかの味方全員の攻撃力アップ（重複しない）
-      for (const o of this.units) if (o !== u && o.def && o.def.unique && o.def.unique.type === 'empressAura') { a *= o.def.unique.mult; break; }
       if (this.unityMult > 1 && u.card) a *= this.unityMult;   // 同じ旗の下で
       return a * adj * (this.grid[u.cy] && this.grid[u.cy][u.cx] === 'z' ? 1.3 : 1);   // 聖域のマス：攻撃（回復）1.3倍
     }
@@ -928,6 +926,7 @@ window.TD = window.TD || {};
       return null;
     }
     blockOf(u) {
+      if (u.def.unique && u.def.unique.type === 'chainBlock') return 99;   // エテルナ：上限なし
       return (u.def.block || 0) + TD.blockBonus(u.def, this.cards.map(c => c.id)) + (u.buff && u.buff.type === 'guard' && !u.buff.noBlock ? 2 : 0);
     }
     rateOf(u) {
@@ -1447,7 +1446,8 @@ window.TD = window.TD || {};
         }
         for (const u of this.units) {
           if (!u.melee || e.def.flying || e.passed.has(u.id)) continue;
-          if (dist(e, u) < T * 0.45) {
+          const cb = u.def.unique && u.def.unique.type === 'chainBlock' ? u.def.unique : null;   // エテルナ：星の鎖で周囲の敵を全員ブロック
+          if (dist(e, u) < (cb ? cb.radius * T : T * 0.45)) {
             if (u.blocking.length < this.blockOf(u)) { u.blocking.push(e); e.blockedBy = u; e.cd = 0.3; }
             else e.passed.add(u.id);
             break;
@@ -1916,6 +1916,13 @@ window.TD = window.TD || {};
       // 衰退：時間が経つほど画面の色があせていく
       if (this.stage.decay && this.time > this.stage.decay.start) { const k = 1 - this.manaRateMult(); g.fillStyle = `rgba(120,115,105,${Math.min(0.35, k * 0.5)})`; g.fillRect(0, 0, W, H); }
       if (this.curseT > 0 && !this.rev) { g.fillStyle = 'rgba(90,90,100,.16)'; g.fillRect(0, 0, W, H); }
+      for (const u of this.units) if (u.def.unique && u.def.unique.type === 'chainBlock') {   // エテルナ：星の鎖（範囲と、ブロック中の敵へ伸びる鎖）
+        g.strokeStyle = 'rgba(140,200,255,.25)'; g.lineWidth = 1.5; g.setLineDash([3, 5]);
+        g.beginPath(); g.arc(u.x, u.y, u.def.unique.radius * T, 0, Math.PI * 2); g.stroke();
+        g.strokeStyle = 'rgba(200,170,255,.85)'; g.lineWidth = 2; g.setLineDash([5, 4]);
+        for (const e of u.blocking) { g.beginPath(); g.moveTo(u.x, u.y); g.lineTo(e.x, e.y); g.stroke(); }
+        g.setLineDash([]);
+      }
       if (this.unityMult > 1) {   // 同じ旗の下で：今の攻撃力アップを画面の右下に出す
         g.font = 'bold 12px sans-serif'; g.textAlign = 'right'; g.textBaseline = 'bottom';
         g.fillStyle = 'rgba(0,0,0,.55)'; g.fillText(`⚑ 同じ旗の下で 攻撃+${Math.round((this.unityMult - 1) * 100)}%`, W - 5, H - 3);

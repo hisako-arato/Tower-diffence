@@ -49,5 +49,5 @@
 | nox.webp | ノクス（★4 闇・剣士） | AI生成（背景除去：BiRefNet-general、短剣は元画像から手作業で復元） |
 | ciel.webp | シエル（★4 光・魔導士、イベント限定） | AI生成（背景除去：BiRefNet） |
 | chloe.webp | クロエ（★4 闇・盾、イベント限定） | AI生成（背景除去：BiRefNet） |
-| eterna.webp | 永夜の女帝 エテルナ（★6・闇・魔導士。真の隠された英雄） | AI生成（背景除去：BiRefNet-general） |
+| eterna.webp | 永夜の女帝 エテルナ（★6・水・盾。真の隠された英雄） | AI生成（背景除去：BiRefNet-general） |
 | shigure.webp | 時雨の射手 シグレ（★4・水・弓。番傘のSVGアートから差し替え） | AI生成（背景除去：BiRefNet-general。元画像は透過の市松模様が描き込まれていたため、水の帯の中に模様が少し残る） |

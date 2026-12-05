@@ -923,7 +923,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
       `<span>コスト<b>${PT()[0] === id ? `${Math.max(1, d.cost - TD.ADJUTANT.costDown)}<small>(${d.cost}-${TD.ADJUTANT.costDown})</small>` : d.cost}</b></span><span>射程<b>${d.unique && (d.unique.type === 'godThunder' || d.unique.fullRange) ? '全体' : pv && pv.type === 'range' ? `${+(d.range * pv.mult).toFixed(1)}<small>(${d.range}×${pv.mult})</small>` : d.range}</b></span>` +
       (d.splash ? (() => { const m = (pv && pv.type === 'splash' ? pv.mult : 1) * ((d.unique && d.unique.splashMult) || 1);
         return `<span>範囲<b>${m !== 1 ? `${+(d.splash * m).toFixed(2)}マス<small>(${d.splash}×${+m.toFixed(2)})</small>` : d.splash + 'マス'}</b></span>`; })() : '') +
-      (r.melee ? `<span>ブロック<b>${(b => b ? `${d.block + b}<small>(${d.block}+${b})</small>` : d.block)(TD.blockBonus(d, PT()))}</b></span>` : '') +
+      (r.melee ? `<span>ブロック<b>${d.unique && d.unique.type === 'chainBlock' ? '∞' : (b => b ? `${d.block + b}<small>(${d.block}+${b})</small>` : d.block)(TD.blockBonus(d, PT()))}</b></span>` : '') +
       `<span class="${r.melee || d.splash ? 'wide' : 'wide2'}">再配置<b>${Math.round(TD.redeployTime(d))}秒<small>（撤退時 ${TD.RETREAT.minCooldown}〜${Math.round(TD.redeployTime(d))}秒）</small></b></span></div>` +
       sortieHTML() +
       `<div class="cd-levelup"><div class="cd-own"><i class="expbook"></i> 経験の書 <b>${save.crystals}</b></div>` +
