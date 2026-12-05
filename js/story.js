@@ -19,7 +19,6 @@ TD.SPEAKERS = {
   ignis:   { name: 'イグニス', enemy: true },
   ordra:   { name: 'オルドラ', art: 'ordra', title: '原初の災厄' },
   rin:     { char: 'rin' },
-  claire_voice: { name: '？？？', stand: false },
   kurena:  { char: 'kurena' },
   minamo:  { char: 'minamo' },
   // 第二部：まだ英雄として登場しない者は、art（TD.CUSTOM_ART のキー）と title で立ち絵を出す
@@ -1210,39 +1209,41 @@ TD.STORY['外5-1-post'] = {
 };
 
 // ===================== 隠された英雄（時の欠片を集めるたびに流れる、声だけのショートストーリー） =====================
+// 隠しキャラ（TD.SECRET_HERO）が決まったら、台詞をそのキャラに合わせて書き直す。今は仮の台詞。
+// 30・60・90個は名前を伏せた声（secret_voice）、100個は加入の場面（secret_hero ＝ TD.SECRET_HERO のキャラ）
 TD.STORY['secret-30'] = {
   title: '時の欠片　眠りの底の声', chapter: 'secret',
   lines: [
     [null, '召喚陣の奥で、何かが小さく軋んだ。', { bg: 'void' }],
-    ['claire_voice', '……誰？ わたしを起こそうとしているのは。'],
-    ['claire_voice', 'ずいぶん長く眠っていた気がするわ。……百年？ 千年？ もう、数えるのもやめたけれど。'],
+    ['secret_voice', '……誰？ わたしを起こそうとしているのは。'],
   ],
 };
 TD.STORY['secret-60'] = {
-  title: '時の欠片　戻りはじめる針', chapter: 'secret',
+  title: '時の欠片　近づく気配', chapter: 'secret',
   lines: [
-    [null, '召喚陣の光が、ほんの一瞬、逆向きに渦を巻いた。', { bg: 'void', fx: 'flash' }],
-    ['claire_voice', '時計の針が、少しずつ戻っていく……。'],
-    ['claire_voice', 'あなた、しつこいのね。でも、嫌いじゃないわ。'],
+    [null, '召喚陣の光が、ほんの一瞬、ゆらいだ。', { bg: 'void', fx: 'flash' }],
+    ['secret_voice', 'あなた、しつこいのね。でも、嫌いじゃないわ。'],
   ],
 };
 TD.STORY['secret-90'] = {
   title: '時の欠片　扉の向こう', chapter: 'secret',
   lines: [
-    [null, '召喚陣の中心に、紅い光がにじむ。', { bg: 'void' }],
-    ['claire_voice', 'もうすぐ会えるわね、召喚士さん。'],
-    ['claire_voice', '最後のひとかけらを、あなたの手で。……待っているわ。'],
+    [null, '召喚陣の中心に、光がにじむ。', { bg: 'void' }],
+    ['secret_voice', 'もうすぐ会えるわね、召喚士さん。最後のひとかけらを、あなたの手で。'],
   ],
 };
 TD.STORY['secret-100'] = {
-  title: '時の欠片　時の魔女', chapter: 'secret',
+  title: '時の欠片　目覚め', chapter: 'secret',
   lines: [
-    [null, '百の欠片がそろった瞬間、召喚陣の時が止まった。', { bg: 'void', fx: 'flash' }],
-    ['kurena', '……呼んだのは、あなた？'],
-    ['kurena', 'わたしはクレア。時をほどいて、結んで、巻き戻す――時の魔女。'],
-    ['kurena', 'いいわ、少しだけ付き合ってあげる。あなたが歩く時間が、どこまで続くのか見てみたいもの。'],
+    [null, '百の欠片がそろった瞬間、召喚陣がまばゆく輝いた。', { bg: 'void', fx: 'flash' }],
+    ['secret_hero', '……呼んだのは、あなた？'],
   ],
 };
+// 隠しキャラが決まっている時だけ、話者とストーリー一覧に加える
+if (TD.SECRET_HERO && TD.CHARS[TD.SECRET_HERO]) {
+  TD.SPEAKERS.secret_voice = { name: '？？？', stand: false };
+  TD.SPEAKERS.secret_hero = { char: TD.SECRET_HERO };
+}
 
 // 英雄王リンが本来の力を取り戻すたびに流れるショートストーリー
 TD.STORY['rin-awaken-1'] = {
@@ -1342,6 +1343,7 @@ TD.STORY_ORDER = ['prologue', '1-1-post', '1-2-pre', '1-2-post', '1-3-pre', '1-3
   'Ⅱ4-1-pre', 'Ⅱ4-1-post', 'Ⅱ4-2-pre', 'Ⅱ4-2-post', 'Ⅱ4-3-pre', 'Ⅱ4-3-post', 'Ⅱ4-4-pre', 'Ⅱ4-4-post', 'Ⅱ4-5-pre', 'Ⅱ4-5-post',
   'Ⅱ5-1-pre', 'Ⅱ5-1-p2', 'Ⅱ5-1-p3', 'Ⅱ5-1-post',
   '外3-1-pre', '外3-1-post', '外3-2-pre', '外3-2-post', '外3-3-pre', '外3-3-post', '外3-4-pre', '外3-4-post', '外3-5-pre', '外3-5-post', '外4-1-pre', '外4-1-post', '外4-2-pre', '外4-2-post', '外4-3-pre', '外4-3-post', '外4-4-pre', '外4-4-post', '外4-5-pre', '外4-5-post', '外5-1-pre', '外5-1-p2', '外5-1-p3', '外5-1-post', 'event-starfest', 'event-maid', 'event-maid2'];
+if (TD.SECRET_HERO && TD.CHARS[TD.SECRET_HERO]) TD.STORY_ORDER.push('secret-30', 'secret-60', 'secret-90', 'secret-100');
 TD.CHAPTERS = { 1: '第1章 結界のほころび', 2: '第2章 蒼の結界石', 3: '第3章 白銀の結界石', 4: '第4章 紅蓮の結界石', 5: '第5章 終章・原初の災厄', ex: '外伝', p2c1: '第二部 第1章 ほころぶ記憶', p2c2: '第二部 第2章 仮面の召喚士', p2c3: '第二部 第3章 裏切りの夜', p2c4: '第二部 第4章 災厄の行進', p2c5: '第二部 第5章 神の座', g3: '第二部 外伝 第3章 光の呼び声', g4: '第二部 外伝 第4章 守り手たち', g5: '第二部 外伝 第5章 神の座', secret: '隠された英雄', ev: 'イベントストーリー' };
 
 // ---------- ADVプレイヤー ----------
