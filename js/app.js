@@ -448,7 +448,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
           ch === cur ? '進行中' : i.stars === i.sts.length * 3 ? 'COMPLETE' : '', () => qpush({ v: 'chapter', ch }), !i.open));
         if (unread) list.lastChild.insertAdjacentHTML('beforeend', '<span class="st-story">STORY</span>');
       }
-      list.insertAdjacentHTML('beforeend', `<div class="story-next">${finalCleared('king') && finalCleared('lumina') ? '第三部 第5章は近日公開予定です' : '――「結界の守り手」第二部 完結――'}</div>`);
+      list.insertAdjacentHTML('beforeend', `<div class="story-next">${finalCleared('king') && finalCleared('lumina') ? (save.cleared['Ⅲ5-5'] ? '――「結界の守り手」第三部 完結――' : '――「結界の守り手」第三部 最終章――') : '――「結界の守り手」第二部 完結――'}</div>`);
     } else if (node.v === 'chapter') {
       list.insertAdjacentHTML('beforeend', `<div class="chapter-title">${esc(node.ch)}</div>`);
       TD.STAGES.forEach((st, i) => {
@@ -981,20 +981,21 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
 
   // ---------- エンドロール（第二部 完） ----------
   function endRoll(next, kind) {
-    const gaidenEnd = kind === 'lumina';
+    const gaidenEnd = kind === 'lumina', p3 = kind === 'part3';
     const group = (title, ids) => `<div class="er-sec">${title}</div><div class="er-faces">${ids.map(id => `<span class="er-face">${TD.portraitHTML(id)}<small>${esc(TD.CHARS[id].name)}</small></span>`).join('')}</div>`;
     const ids = r => Object.keys(TD.CHARS).filter(id => TD.CHARS[id].rarity === r);
     const el = document.createElement('div');
     el.id = 'endroll';
     el.innerHTML = `<div class="er-scroll">` +
-      `<div class="er-title">結界の守り手<small>${gaidenEnd ? '第二部 外伝 ルミナの物語' : '第二部'}</small></div>` +
-      (gaidenEnd ? group('神', ['lumina_god']) : '') +
+      `<div class="er-title">結界の守り手<small>${p3 ? '第三部 時の魔女' : gaidenEnd ? '第二部 外伝 ルミナの物語' : '第二部'}</small></div>` +
+      (p3 ? group('時の魔女', ['kurena']) : '') +
+      (gaidenEnd || p3 ? group('神', ['lumina_god']) : '') +
       group('王と六柱', ['rin', ...Object.keys(TD.CHARS).filter(id => TD.CHARS[id].dark)]) +
       group('六つの星', ids(5).filter(id => !TD.CHARS[id].dark)) + group('英雄たち', ids(4)) + group('王都の仲間たち', ids(3)) +
       `<div class="er-sec">そして</div><div class="er-god"><img src="${TD.CUSTOM_ART.lumina_god.src}" alt=""><small>生命の循環の神 ルミナ</small></div>` +
       `<div class="er-sec">召喚士</div><div class="er-me">${esc(save.playerName || '召喚士')}</div>` +
       `<div class="er-thanks">Thank you for playing</div></div>` +
-      `<div class="er-last"><div class="er-rin">${TD.fullArtHTML('rin')}</div><p>${gaidenEnd ? '「……千年でも、また待ちます。我が主」' : '「お帰りなさいませ、我が主」'}</p><div class="er-end">―― 完 ――</div></div>` +
+      `<div class="er-last"><div class="er-rin">${TD.fullArtHTML(p3 ? 'kurena' : 'rin')}</div><p>${p3 ? '「おはよう、召喚士さん。……今日は、一回目の朝よ」' : gaidenEnd ? '「……千年でも、また待ちます。我が主」' : '「お帰りなさいませ、我が主」'}</p><div class="er-end">―― 完 ――</div></div>` +
       `<button class="er-skip">スキップ ›</button>`;
     document.body.appendChild(el);
     let done = false;

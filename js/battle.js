@@ -1002,6 +1002,7 @@ window.TD = window.TD || {};
         // 災厄の残響：魂が光となって空へ還る（輪廻へ）
         if (e.def.soul) this.fx.push({ type: 'soulRise', x: e.x, y: e.y, t: 0, dur: 3, seed: Math.random() * 100 });
         if (e.def.boss) this.bossDown = true;
+        if (e.def.faces) this.stasisOn = false;
         // 時の澱（第三部 第4章）：倒れた場所を覚えておく（よみがえった敵は、もう澱にならない）
         if (this.stage.sludge && !e.def.boss && !e.sludged && e.type) (this.graves = this.graves || []).push({ type: e.type, route: e.route, idx: e.idx, x: e.x, y: e.y, si: e.si, t: this.time });
         // 分裂する敵：倒すと小さな敵に分かれる
@@ -1115,10 +1116,10 @@ window.TD = window.TD || {};
 
     // 衰退（第三部・ルミナが勝った世界）：時間が経つほど、魔力の増え方が落ちていく
     manaRateMult() {
-      const d = this.stage.decay;
-      if (!d) return 1;
+      const d = this.stage.decay, st = this.stasisOn ? this.stasisMana : 1;   // 停滞の顔（混沌と停滞の竜）：魔力の増え方も落ちる
+      if (!d) return st;
       if (!this.decayToast && this.time >= d.start) { this.decayToast = true; this.toast('世界が衰えていく……魔力の増え方が少しずつ落ちていく'); }
-      return Math.max(d.min, 1 - Math.max(0, this.time - d.start) * d.rate);
+      return st * Math.max(d.min, 1 - Math.max(0, this.time - d.start) * d.rate);
     }
 
     // ---------- ステージの仕掛け ----------
@@ -1342,6 +1343,23 @@ window.TD = window.TD || {};
           }
         }
         // 吹雪（グラキエスの残響）：一定時間ごとに、味方全員の射程を縮める
+        // 混沌と停滞の竜（第三部 最終章）：二つの顔を一定時間ごとに入れ替える
+        //   混沌の顔：そばから魔物が湧き続ける／停滞の顔：味方全員の攻撃が遅くなり、魔力の増え方も落ちる
+        if (e.def.faces) {
+          const fc = e.def.faces;
+          if (e.faceT == null) { e.face = 'chaos'; e.faceT = fc.every; e.faceSum = fc.chaos.first; this.toast('竜が混沌の顔を向けた……！ 魔物が湧き続ける'); }
+          if ((e.faceT -= dt) <= 0) {
+            e.face = e.face === 'chaos' ? 'stasis' : 'chaos'; e.faceT = fc.every; e.faceSum = fc.chaos.first;
+            this.toast(e.face === 'chaos' ? '竜が混沌の顔を向けた……！ 魔物が湧き続ける' : '竜が停滞の顔を向けた……！ 攻撃も魔力も鈍っていく');
+            this.fx.push({ type: 'flash', t: 0, dur: 0.6, color: e.face === 'chaos' ? 'rgba(255,70,110,' : 'rgba(170,170,180,' }); this.shake(5, 0.4);
+          }
+          if (e.face === 'chaos' && (e.faceSum -= dt) <= 0) {
+            e.faceSum = fc.chaos.every;
+            (this._summons = this._summons || []).push({ from: e, type: fc.chaos.pool[Math.floor(Math.random() * fc.chaos.pool.length)], n: fc.chaos.n, quiet: true });
+          }
+          this.stasisOn = e.face === 'stasis'; this.stasisMana = fc.stasis.mana;
+          if (this.stasisOn) { this.curseT = Math.max(this.curseT || 0, 0.2); this.curseMult = fc.stasis.rate; }
+        }
         // 停滞の呪い（第三部 第2章のボス）：一定時間ごとに、味方全員の攻撃の速さが落ちる
         if (e.def.curse) {
           const cs = e.def.curse;
@@ -1916,6 +1934,7 @@ window.TD = window.TD || {};
       // 衰退：時間が経つほど画面の色があせていく
       if (this.stage.decay && this.time > this.stage.decay.start) { const k = 1 - this.manaRateMult(); g.fillStyle = `rgba(120,115,105,${Math.min(0.35, k * 0.5)})`; g.fillRect(0, 0, W, H); }
       if (this.curseT > 0 && !this.rev) { g.fillStyle = 'rgba(90,90,100,.16)'; g.fillRect(0, 0, W, H); }
+      if (this.enemies.some(e => !e.dead && e.face === 'chaos')) { g.fillStyle = 'rgba(160,20,60,.10)'; g.fillRect(0, 0, W, H); }   // 竜の混沌の顔
       for (const u of this.units) if (u.def.unique && u.def.unique.type === 'chainBlock') {   // エテルナ：星の鎖（範囲と、ブロック中の敵へ伸びる鎖）
         g.strokeStyle = 'rgba(140,200,255,.25)'; g.lineWidth = 1.5; g.setLineDash([3, 5]);
         g.beginPath(); g.arc(u.x, u.y, u.def.unique.radius * T, 0, Math.PI * 2); g.stroke();

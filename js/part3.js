@@ -199,4 +199,60 @@ window.TD = window.TD || {};
         one('witchClaire', 32, 0), { t: 40, e: 'sludgeOoze', n: 10, gap: 0.6, s: 'alt' }, { t: 52, e: 'sludgeKnight', n: 4, gap: 1.6, s: 'alt' }, { t: 64, e: 'clockWraith', n: 8, gap: 0.6, s: 'alt' },
       ] }),
   );
+  // ---------- 第5章 三つ目の道（最終章） ----------
+  // 二つの失敗の結末がひとつになった「混沌と停滞の竜」。英雄・六柱・ルミナ・リン・クレア、全員で挑む（編成は party6・同じ旗の下で）
+  TD.ENEMIES.chaosDragon = {
+    name: '混沌と停滞の竜', element: 'dark', shape: 'boss', hp: 34000, atk: 380, def: 230, speed: 0.1, interval: 2.0, size: 30,
+    life: 20, boss: true, ranged: 2.8, aoe: { every: 10, radius: 1.9, mult: 0.35, warn: 2.0 },
+    // 二つの顔を every 秒ごとに入れ替える。混沌：そばから魔物が湧き続ける／停滞：味方全員の攻撃の速さ rate 倍・魔力の増え方 mana 倍
+    faces: { every: 15, chaos: { first: 2, every: 3.5, n: 1, pool: ['chaosHound', 'chaosWisp', 'ironSoldier', 'sludgeOoze'] }, stasis: { rate: 0.6, mana: 0.5 } },
+  };
+  const C5 = '第三部 第5章 三つ目の道';
+  const F = o => Object.assign({ part: 3, chapter: C5, unity: { per: 0.06, max: 0.3 }, lives: 10, mana: 28, hpScale: 4.6, reward: 250, recLv: 60 }, o);
+  const p5 = [
+    { name: '二つの結末', waves: [
+      { t: 2, e: 'chaosHound', n: 8, gap: 0.6, s: 'alt' }, { t: 10, e: 'witherShade', n: 8, gap: 0.7, s: 'alt' }, { t: 20, e: 'ironSoldier', n: 5, gap: 1.2, s: 'alt' },
+      { t: 30, e: 'fadedApostle', n: 4, gap: 1.2, s: 'alt' }, { t: 40, e: 'chaosBrute', n: 3, gap: 2.0, s: 'alt' }, { t: 50, e: 'dustGuard', n: 3, gap: 2.0, s: 'alt' },
+      { t: 60, e: 'sludgeKnight', n: 4, gap: 1.5, s: 'alt' },
+    ] },
+    { name: '混沌と停滞の竜', waves: [
+      one('chaosDragon', 3, 0),
+      { t: 16, e: 'sleepMoth', n: 6, gap: 0.8, s: 'alt' }, { t: 34, e: 'sludgeKnight', n: 4, gap: 1.5, s: 'alt' },
+      { t: 54, e: 'clockWraith', n: 8, gap: 0.6, s: 'alt' }, { t: 74, e: 'chaosBrute', n: 3, gap: 2.0, s: 'alt' },
+    ] },
+  ];
+  TD.STAGES.push(
+    F({ id: 'Ⅲ5-1', name: '澱の底へ', theme: 'abyss', map: mapOf('1-3'),
+      sludge: { first: 16, every: 13, n: 3, window: 12, ratio: 0.6 },
+      brief: '最終章です。クレアも仲間に加わり、全員で時の狭間の最も深い場所を目指します。積もった時の澱から、倒した敵がよみがえってきます。',
+      waves: [
+        { t: 3, e: 'sludgeOoze', n: 8, gap: 0.8, s: 'alt' }, { t: 14, e: 'chaosHound', n: 6, gap: 0.8, s: 'alt' }, { t: 24, e: 'witherShade', n: 8, gap: 0.7, s: 'alt' },
+        { t: 36, e: 'sludgeKnight', n: 4, gap: 1.6, s: 'alt' }, { t: 48, e: 'clockWraith', n: 8, gap: 0.6, s: 'alt' }, { t: 58, e: 'sludgeOoze', n: 12, gap: 0.5, s: 'alt' },
+      ] }),
+    F({ id: 'Ⅲ5-2', name: '混沌の咆哮', immortal: true, theme: 'lava', map: mapOf('2-1'),
+      vortex: { frac: 0.5, first: 14, every: 3, until: 60, pool: chaosPool },
+      brief: '竜の「混沌」の息が、狭間を王の世界の色に染めています。敵は一度倒しても起き上がり、混沌の渦からは休みなく敵があふれます。',
+      waves: [
+        { t: 3, e: 'chaosHound', n: 8, gap: 0.6 }, { t: 14, e: 'ironSoldier', n: 5, gap: 1.2 }, { t: 26, e: 'chaosWisp', n: 6, gap: 0.9 },
+        { t: 38, e: 'chaosBrute', n: 3, gap: 2.0 }, { t: 50, e: 'ironGunner', n: 6, gap: 1.0 }, { t: 60, e: 'chaosHound', n: 10, gap: 0.5 },
+      ] }),
+    F({ id: 'Ⅲ5-3', name: '停滞の吐息', theme: 'snow', map: mapOf('3-2'),
+      decay: { start: 8, rate: 0.009, min: 0.35 },
+      brief: '竜の「停滞」の息が、狭間を神の世界の色に染めています。魔力の増え方が早くから落ち、霧の主の呪いがまた攻撃を鈍らせます。',
+      waves: [
+        { t: 3, e: 'witherShade', n: 8, gap: 0.7, s: 'alt' }, { t: 12, e: 'fadedApostle', n: 4, gap: 1.3, s: 'alt' }, { t: 22, e: 'sleepMoth', n: 8, gap: 0.7, s: 'alt' },
+        one('stagnationLord', 30, 0), { t: 38, e: 'dustGuard', n: 4, gap: 1.8, s: 'alt' }, { t: 50, e: 'witherShade', n: 10, gap: 0.5, s: 'alt' },
+      ] }),
+    F({ id: 'Ⅲ5-4', name: '全員の旗', theme: 'abyss', map: mapOf('4-2'),
+      sludge: { first: 18, every: 14, n: 3, window: 12, ratio: 0.6 }, vortex: { frac: 0.55, first: 20, every: 4, until: 56, pool: twoWorlds },
+      brief: '竜の目の前、最後の守りです。二つの世界の軍勢と、時の澱、記憶の渦がすべて押し寄せます。英雄と六柱、ルミナ、リン、クレア――全員の旗を掲げて押し返しましょう。',
+      waves: [
+        { t: 3, e: 'chaosHound', n: 8, gap: 0.6, s: 'alt' }, { t: 12, e: 'witherShade', n: 8, gap: 0.7, s: 'alt' }, { t: 22, e: 'sludgeKnight', n: 4, gap: 1.6, s: 'alt' },
+        { t: 32, e: 'chaosBrute', n: 3, gap: 2.0, s: 'alt' }, { t: 42, e: 'fadedApostle', n: 4, gap: 1.2, s: 'alt' }, { t: 52, e: 'clockWraith', n: 8, gap: 0.6, s: 'alt' },
+        { t: 62, e: 'dustGuard', n: 4, gap: 1.6, s: 'alt' },
+      ] }),
+    F({ id: 'Ⅲ5-5', name: '三つ目の道', theme: 'abyss', phases: p5, waves: p5.flatMap(p => p.waves), lives: 20, mana: 30, reward: 500, exp: 3000, map: mapOf('5-4'),
+      brief: '最後の戦いです。二つの結末の軍勢を退けたあと、「混沌と停滞の竜」が目を覚まします。2つの段階を通しで戦い、段階が変わっても配置・HP・魔力・ライフはそのまま引き継がれます。竜は15秒ごとに顔を入れ替えます。混沌の顔では魔物が湧き続け、停滞の顔では味方全員の攻撃と魔力の増え方が鈍ります。',
+    }),
+  );
 })();
