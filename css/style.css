@@ -860,6 +860,8 @@ button.currency { color: inherit; font-family: inherit; cursor: pointer; }
   padding: 18px 44px 18px 18px; margin-bottom: 10px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--gold);
 }
 .q-card.story, .q-card.chapter, .q-card.evq { border-left-color: var(--gold); }
+.q-card.part { border-left-color: var(--gold); min-height: 92px; justify-content: center; }
+.q-card.part .qc-title { font-size: 20px; letter-spacing: .12em; }
 .q-card.daily { border-left-color: #4fe0b0; background: linear-gradient(90deg, rgba(79, 224, 176, .14), var(--panel)); }
 .q-card.event, .q-card.evshop { border-left-color: #ff6bb0; background: linear-gradient(90deg, rgba(255, 107, 176, .14), var(--panel)); }
 .q-card.story, .q-card.daily, .q-card.event:not(.locked) { min-height: 92px; justify-content: center; }

@@ -375,6 +375,11 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
     return { sts, open: stageUnlocked(first), cleared: sts.filter(st => save.cleared[st.id] > 0).length,
       stars: sts.reduce((a, st) => a + (save.cleared[st.id] || 0), 0) };
   }
+  const PART_NAMES = ['', '第一部', '第二部', '第三部'];
+  const PART_SUBS = ['', '結界の守り手', '王と神', '時の魔女'];
+  // まだ見ていないストーリーがある章か（遊べるステージの前後のお話）
+  const chapterUnread = i => i.open && i.sts.some(st => [storyFor(st, 'pre'), storyFor(st, 'post')].some(id => id && !save.story[id]) && (st === i.sts[0] || save.cleared[i.sts[i.sts.indexOf(st) - 1].id]));
+  const storyNextText = () => finalCleared('king') && finalCleared('lumina') ? (save.cleared['Ⅲ5-5'] ? '――「結界の守り手」第三部 完結――' : '――「結界の守り手」第三部 最終章――') : '――「結界の守り手」第二部 完結――';
   function evShopReady(ev) {
     const es = TD.Live.eventState(save, ev);
     return ev.shop.some(it => (es.shop[it.id] || 0) < it.limit && es.pts >= it.cost);
@@ -403,6 +408,7 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
     list.innerHTML = '';
     const titles = { top: 'クエスト', proto: '試作', chapters: 'ストーリー', daily: 'デイリー', events: 'イベント', evshop: '交換所' };
     $('#quest-title').textContent = node.v === 'chapter' ? node.ch.split(/[\s　]/).slice(0, /^第[二三]部/.test(node.ch) ? (node.ch.includes('外伝') ? 3 : 2) : 1).join(' ')
+      : node.v === 'part' ? PART_NAMES[node.p]
       : node.ev ? (node.v === 'evshop' ? '交換所' : evById(node.ev).short || evById(node.ev).name) : titles[node.v];
     $('#quest-back').textContent = qstack.length ? '‹ 戻る' : '‹ ホーム';
     const add = el => list.appendChild(el);
@@ -429,26 +435,39 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
         add(el);
       }
     } else if (node.v === 'chapters') {
-      const chs = chapters();
+      // ストーリーの1段目：部を選ぶ（第一部・第二部・第三部）
+      const chs = chapters(), parts = [...new Set(chs.map(ch => chapterInfo(ch).sts[0].part || 1))];
       const cur = chs.find(ch => { const i = chapterInfo(ch); return i.open && i.cleared < i.sts.length; });
-      let part = 0, fork = false, king = false, gaiden = false;
+      for (const p of parts) {
+        const pc = chs.filter(ch => (chapterInfo(ch).sts[0].part || 1) === p), infos = pc.map(chapterInfo), sts = infos.flatMap(i => i.sts);
+        const open = infos.some(i => i.open), cleared = sts.filter(st => save.cleared[st.id] > 0).length, stars = sts.reduce((a, st) => a + (save.cleared[st.id] || 0), 0);
+        const unread = open && pc.some(ch => chapterUnread(chapterInfo(ch)));
+        add(qcard('part', PART_NAMES[p], open ? `${PART_SUBS[p]}・クリア ${cleared}/${sts.length}・★${stars}/${sts.length * 3}` : lockHint(sts[0]),
+          cur && pc.includes(cur) ? '進行中' : open && stars === sts.length * 3 ? 'COMPLETE' : '', () => qpush({ v: 'part', p }), !open));
+        if (unread) list.lastChild.insertAdjacentHTML('beforeend', '<span class="st-story">STORY</span>');
+      }
+      if (chs.some(ch => (chapterInfo(ch).sts[0].part || 1) >= 2 && chapterInfo(ch).open)) list.insertAdjacentHTML('beforeend', `<div class="story-next">${storyNextText()}</div>`);
+    } else if (node.v === 'part') {
+      // ストーリーの2段目：その部の章を選ぶ
+      const chs = chapters().filter(ch => (chapterInfo(ch).sts[0].part || 1) === node.p);
+      const cur = chs.find(ch => { const i = chapterInfo(ch); return i.open && i.cleared < i.sts.length; });
+      let fork = false, king = false, gaiden = false;
       for (const ch of chs) {
-        const i = chapterInfo(ch), p = i.sts[0].part || 1;
+        const i = chapterInfo(ch);
         // 分かれ道：まだ選んでいなければ、ここで選べる
         if (i.sts[0].route && !fork) {
           fork = true;
           if (!save.route && save.cleared['Ⅱ2-5'] > 0) add(qcard('fork', '物語の分かれ道', '第3章から、二つの物語に分かれます', '選択', () => chooseRoute(() => renderStages())));
         }
         if (!i.open) continue;   // まだ遊べない章は表示しない
-        if (p !== part) { part = p; list.insertAdjacentHTML('beforeend', `<div class="part-title">${['', '第一部', '第二部', '第三部'][p]}</div>`); }
         if (i.sts[0].route === 'king' && !king) { king = true; list.insertAdjacentHTML('beforeend', `<div class="route-title">主ルート　王の物語${save.route === 'king' ? '（選択中）' : ''}</div>`); }
         if (i.sts[0].gaiden && !gaiden) { gaiden = true; list.insertAdjacentHTML('beforeend', `<div class="route-title gaiden">外伝　ルミナの物語${save.route === 'lumina' ? '（選択中）' : ''}</div>`); }
-        const unread = i.open && i.sts.some(st => [storyFor(st, 'pre'), storyFor(st, 'post')].some(id => id && !save.story[id]) && (st === i.sts[0] || save.cleared[i.sts[i.sts.indexOf(st) - 1].id]));
-        add(qcard('chapter', esc(ch.replace(/^第[二三]部\s*/, '')), i.open ? `クリア ${i.cleared}/${i.sts.length}・★${i.stars}/${i.sts.length * 3}` : lockHint(i.sts[0]),
-          ch === cur ? '進行中' : i.stars === i.sts.length * 3 ? 'COMPLETE' : '', () => qpush({ v: 'chapter', ch }), !i.open));
-        if (unread) list.lastChild.insertAdjacentHTML('beforeend', '<span class="st-story">STORY</span>');
+        add(qcard('chapter', esc(ch.replace(/^第[二三]部\s*/, '')), `クリア ${i.cleared}/${i.sts.length}・★${i.stars}/${i.sts.length * 3}`,
+          ch === cur ? '進行中' : i.stars === i.sts.length * 3 ? 'COMPLETE' : '', () => qpush({ v: 'chapter', ch })));
+        if (chapterUnread(i)) list.lastChild.insertAdjacentHTML('beforeend', '<span class="st-story">STORY</span>');
       }
-      list.insertAdjacentHTML('beforeend', `<div class="story-next">${finalCleared('king') && finalCleared('lumina') ? (save.cleared['Ⅲ5-5'] ? '――「結界の守り手」第三部 完結――' : '――「結界の守り手」第三部 最終章――') : '――「結界の守り手」第二部 完結――'}</div>`);
+      const lastPart = Math.max(...chapters().filter(ch => chapterInfo(ch).open).map(ch => chapterInfo(ch).sts[0].part || 1));
+      if (node.p === lastPart) list.insertAdjacentHTML('beforeend', `<div class="story-next">${storyNextText()}</div>`);
     } else if (node.v === 'chapter') {
       list.insertAdjacentHTML('beforeend', `<div class="chapter-title">${esc(node.ch)}</div>`);
       TD.STAGES.forEach((st, i) => {
