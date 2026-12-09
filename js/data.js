@@ -2045,13 +2045,10 @@ TD.retreatCooldown = function (def, hpRatio) {
 // 副官以外のメンバーは、★の合計が starCap 以下になるようにしか編成できない。
 TD.ADJUTANT = { statMult: 1.2, costDown: 5, starCap: 22 };
 TD.partyStars = party => party.slice(1).reduce((a, id) => a + (TD.CHARS[id] ? TD.CHARS[id].rarity : 0), 0);
-// ★6は、副官を含めて1人までしか編成できない（英雄が全員去った第二部のステージ＝lock 5 は例外）
-TD.MAX_STAR6 = 1;
-TD.partyStar6 = party => party.filter(id => TD.CHARS[id] && TD.CHARS[id].rarity >= 6).length;
-TD.partyValid = party => party.length > 0 && TD.partyStars(party) <= TD.ADJUTANT.starCap && TD.partyStar6(party) <= TD.MAX_STAR6;
+// ★6の人数の制限はなし（★の合計の上限だけ）
+TD.partyValid = party => party.length > 0 && TD.partyStars(party) <= TD.ADJUTANT.starCap;
 // 編成できない理由（なければ空文字）
-TD.partyProblem = party => TD.partyStar6(party) > TD.MAX_STAR6 ? `★6のキャラは${TD.MAX_STAR6}人までしか編成できません（今は${TD.partyStar6(party)}人）`
-  : TD.partyStars(party) > TD.ADJUTANT.starCap ? `副官以外の★の合計が${TD.partyStars(party)}で、上限${TD.ADJUTANT.starCap}を超えています` : '';
+TD.partyProblem = party => TD.partyStars(party) > TD.ADJUTANT.starCap ? `副官以外の★の合計が${TD.partyStars(party)}で、上限${TD.ADJUTANT.starCap}を超えています` : '';
 
 // ========== 古代の英雄の欠片 ==========
 // 勝利したステージで落ちる。後半のステージほど多い。30個で召喚、50/70/90/100個で顕現1〜4（召喚の儀で選んだ時に進む）

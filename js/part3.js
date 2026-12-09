@@ -109,7 +109,7 @@ window.TD = window.TD || {};
       ] }),
   );
   // ---------- 第3章 同じ旗の下で（時の狭間） ----------
-  // 二つの世界の記憶から、英雄と六柱、ルミナとリンが呼び寄せられ、初めて全員が同じ側に立つ（編成は party6。★6は1人まで・★の合計の上限はいつも通り）
+  // 二つの世界の記憶から、英雄と六柱、ルミナとリンが呼び寄せられ、初めて全員が同じ側に立つ（編成は party6。★の合計の上限はいつも通り）
   // 同じ旗の下で（unity）：配置中の英雄側と闇側（六柱・リン）が1組並ぶごとに、味方全員の攻撃力アップ
   TD.ENEMIES.kingShade = Object.assign({}, TD.ENEMIES.theKing, { name: '王の残影', hp: 18000, atk: 340, life: 10, summon: { first: 8, every: 13, e: 'chaosHound', n: 2 } });
   TD.ENEMIES.godShade = Object.assign({}, TD.ENEMIES.luminaGod, { name: '神の残影', hp: 17000, atk: 320, life: 10, summon: { first: 10, every: 15, e: 'fadedApostle', n: 1 } });
@@ -118,7 +118,7 @@ window.TD = window.TD || {};
   const U = o => Object.assign({ part: 3, chapter: C3, unity: { per: 0.06, max: 0.3 }, lives: 10, mana: 28, hpScale: 4.4, reward: 200, recLv: 60 }, o);
   TD.STAGES.push(
     U({ id: 'Ⅲ3-1', name: '呼び寄せられた者たち', theme: 'abyss', map: mapOf('2-4'),
-      brief: '時の狭間に、二つの世界の英雄と六柱、ルミナとリンが呼び寄せられました。この章では英雄と六柱を一緒に編成できます（★6は1人まで）。英雄側と闇側（六柱・リン）が並んで戦うほど、味方全員の攻撃力が上がります。',
+      brief: '時の狭間に、二つの世界の英雄と六柱、ルミナとリンが呼び寄せられました。この章では英雄と六柱を一緒に編成できます。英雄側と闇側（六柱・リン）が並んで戦うほど、味方全員の攻撃力が上がります。',
       waves: [
         { t: 3, e: 'chaosHound', n: 6, gap: 0.8 }, { t: 12, e: 'witherShade', n: 6, gap: 0.9 }, { t: 22, e: 'ironSoldier', n: 4, gap: 1.5 },
         { t: 32, e: 'sleepMoth', n: 6, gap: 0.9 }, { t: 42, e: 'echoKnight', n: 4, gap: 1.6 }, { t: 54, e: 'chaosHound', n: 10, gap: 0.5 },
