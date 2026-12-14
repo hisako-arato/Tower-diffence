@@ -789,10 +789,32 @@ window.TD = window.TD || {};
 
     // アカネとシズク（デュオ）：スキルが互いを助ける
     //   アカネの一閃・疾風 → シズクのスキルゲージが半分たまる／シズクの肉まん配給 → アカネのHPが30%回復
+    // 合体技「異界の一矢一閃」：フィールドの敵すべてに、2人の攻撃力それぞれ400%ずつのダメージ。そのあとアカネのSPが半分たまる
+    duoCombo(a, b, cb) {
+      const both4 = (a.def.lb || 0) >= 4 && (b.def.lb || 0) >= 4;
+      const power = (this.atkOf(a) + this.atkOf(b)) * cb.mult * (both4 ? cb.lb4 : 1);
+      const ak = [a, b].find(x => x.card.id === 'akane') || a;
+      for (const e of this.enemies.filter(x => !x.dead)) {
+        this.hit(ak, e, power);
+        this.fx.push({ type: 'ring', x: e.x, y: e.y, r0: 24, r1: 4, t: 0, dur: 0.45, color: '#ffe066', width: 4 });
+      }
+      if (ak.def.skill) { const add = ak.def.skill.sp / 2; ak.sp = Math.min(ak.def.skill.sp, ak.sp + add); }
+      this.fx.push({ type: 'flash', t: 0, dur: 0.7, color: 'rgba(160,255,200,' }); this.shake(7, 0.45);
+      this.pop(ak.x, ak.y - 34, '合体技！', '#ffe066', { size: 14, dur: 1.6 });
+      this.toast(`合体技「異界の一矢一閃」！${both4 ? '（顕現4：威力1.5倍）' : ''}`);
+      this.comboCount = (this.comboCount || 0) + 1;
+    }
     duoLink(u) {
       const du = u.def.unique;
       if (!du || du.type !== 'duo' || !du.link || !this.cards.some(c => c.id === du.partner)) return;
       const pc = this.cards.find(c => c.id === du.partner), p = pc && pc.unit;
+      // 合体技「異界の一矢一閃」：相方のスキルから window 秒以内に自分のスキルを使うと発動
+      this.duoT = this.duoT || {};
+      const mine = u.card.id, prev = this.duoT[du.partner];
+      if (du.combo && prev != null && this.time - prev <= du.combo.window && p && !p.removed) {
+        this.duoT = {};
+        this.duoCombo(u, p, du.combo);
+      } else this.duoT[mine] = this.time;
       if (!p || p.removed) return;
       if (du.link === 'akane' && p.def.skill) {
         const add = p.def.skill.sp / 2;
@@ -1568,7 +1590,7 @@ window.TD = window.TD || {};
         let mp = this.pas(u, 'multi');
         // アカネ・シズク：相方と共に編成されていれば2体に攻撃
         const du = d.unique;
-        if (!mp && du && du.type === 'duo' && this.cards.some(c => c.id === du.partner)) mp = du;
+        if (!mp && du && du.type === 'duo' && this.cards.some(c => c.id === du.partner)) mp = { count: TD.duoCount(du, d.lb) };   // 顕現2から3体
         if (mp) {
           const extra = this.enemies.filter(e => !e.dead && e !== target && dist(e, u) <= range)
             .sort((a, b) => (b.idx * 1000 - dist(b, b.route[Math.min(b.idx, b.route.length - 1)])) - (a.idx * 1000 - dist(a, a.route[Math.min(a.idx, a.route.length - 1)])));

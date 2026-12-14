@@ -161,7 +161,8 @@ TD.CHARS = {
   akane: {
     name: 'アカネ', title: '異界の剣道少女', rarity: 4, kind: 'tech', element: 'wind', role: 'sword',
     unique: { name: '異界の剣気', type: 'duo', partner: 'shizuku', count: 2, atk: 0.3, link: 'akane',
-              desc: 'シズクと共に編成されている場合、アカネの攻撃+30%、攻撃が2体に当たるようになる。さらに一閃・疾風を使うと、シズクのスキルゲージが半分たまる' },
+              atkByLb: [0.3, 0.3, 0.45, 0.45, 0.6], countByLb: [2, 2, 3, 3, 3], combo: { window: 5, mult: 4, lb4: 1.5 },
+              desc: 'シズクと共に編成されている場合、アカネの攻撃+30%（顕現2で+45%、顕現4で+60%）、攻撃が2体（顕現2から3体）に当たるようになる。一閃・疾風を使うと、シズクのスキルゲージが半分たまる。2人のスキルを5秒以内に続けて使うと、合体技「異界の一矢一閃」が発動する' },
     cost: 8, hp: 1198, atk: 152, def: 40, interval: 0.9, range: 1.6, block: 1, redeploy: 20,
     profile: '召喚の儀のはずみで、異世界の学校から呼ばれてしまった剣道部員。',
     skill: { name: '一閃・疾風', type: 'execute', sp: 15, mult: 6, mana: 6,
@@ -171,7 +172,8 @@ TD.CHARS = {
   shizuku: {
     name: 'シズク', title: '腹ペコ弓道少女', rarity: 4, kind: 'tech', element: 'fire', role: 'archer',
     unique: { name: '腹ペコの絆', type: 'duo', partner: 'akane', count: 2, atk: 0.3, link: 'shizuku', heal: 0.3,
-              desc: 'アカネと共に編成されている場合、シズクの攻撃+30%、攻撃が2体に当たるようになる。さらに肉まん配給で、アカネのHPも30%回復する' },
+              atkByLb: [0.3, 0.3, 0.45, 0.45, 0.6], countByLb: [2, 2, 3, 3, 3], combo: { window: 5, mult: 4, lb4: 1.5 },
+              desc: 'アカネと共に編成されている場合、シズクの攻撃+30%（顕現2で+45%、顕現4で+60%）、攻撃が2体（顕現2から3体）に当たるようになる。肉まん配給で、アカネのHPも30%回復する。2人のスキルを5秒以内に続けて使うと、合体技「異界の一矢一閃」が発動する' },
     cost: 8, hp: 746, atk: 110, def: 13, interval: 1.0, range: 3.4, redeploy: 20,
     profile: 'アカネと一緒に異世界から呼ばれた弓道部員。肉まんがあれば戦える。',
     skill: { name: '肉まん配給', type: 'battery', sp: 20, amount: 10,
@@ -2094,9 +2096,12 @@ TD.partyEffects = function (party, def) {
   }
   // 相方と共に編成されている時の強化（アカネ・シズク、シエル・クロエ）
   const du = def && def.unique;
-  if (du && du.partner && party.includes(du.partner)) { fx.atk += du.atk || 0; fx.hp += du.hp || 0; fx.def += du.def || 0; }
+  if (du && du.partner && party.includes(du.partner)) { fx.atk += TD.duoAtk(du, def.lb) || 0; fx.hp += du.hp || 0; fx.def += du.def || 0; }
   return fx;
 };
+// アカネ・シズク：顕現するほど連携が強くなる（攻撃力アップと、同時に当たる数）
+TD.duoAtk = (du, lb) => du.atkByLb ? du.atkByLb[Math.min(lb || 0, du.atkByLb.length - 1)] : du.atk;
+TD.duoCount = (du, lb) => du.countByLb ? du.countByLb[Math.min(lb || 0, du.countByLb.length - 1)] : du.count;
 // 常時スキル・相方の効果で増えるブロック数
 TD.blockBonus = function (d, party) {
   const pv = d.passive, du = d.unique;
