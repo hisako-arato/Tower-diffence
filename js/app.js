@@ -1470,5 +1470,5 @@ TD.lbHTML = lb => `<span class="lb">${'◆'.repeat(lb)}<span class="off">${'◆'
     else setTimeout(after, 400);
   });
   show('screen-home');
-  TD.app = { show, openQuest, startBattle, playStory, get save() { return save; } };
+  TD.app = { show, openQuest, startBattle, playStory, get save() { return save; }, lockedIn, partyKey };   // lockedIn・partyKey は調整用のボットが使う
 })();

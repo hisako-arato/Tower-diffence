@@ -161,7 +161,7 @@ TD.CHARS = {
   akane: {
     name: 'アカネ', title: '異界の剣道少女', rarity: 4, kind: 'tech', element: 'wind', role: 'sword',
     unique: { name: '異界の剣気', type: 'duo', partner: 'shizuku', count: 2, atk: 0.3, link: 'akane',
-              atkByLb: [0.3, 0.3, 0.45, 0.45, 0.6], countByLb: [2, 2, 3, 3, 3], combo: { window: 5, mult: 4, lb4: 1.5 },
+              atkByLb: [0.3, 0.3, 0.45, 0.45, 0.6], countByLb: [2, 2, 3, 3, 3], combo: { window: 5, mult: 2.5, lb4: 1.5 },
               desc: 'シズクと共に編成されている場合、アカネの攻撃+30%（顕現2で+45%、顕現4で+60%）、攻撃が2体（顕現2から3体）に当たるようになる。一閃・疾風を使うと、シズクのスキルゲージが半分たまる。2人のスキルを5秒以内に続けて使うと、合体技「異界の一矢一閃」が発動する' },
     cost: 8, hp: 1198, atk: 152, def: 40, interval: 0.9, range: 1.6, block: 1, redeploy: 20,
     profile: '召喚の儀のはずみで、異世界の学校から呼ばれてしまった剣道部員。',
@@ -172,7 +172,7 @@ TD.CHARS = {
   shizuku: {
     name: 'シズク', title: '腹ペコ弓道少女', rarity: 4, kind: 'tech', element: 'fire', role: 'archer',
     unique: { name: '腹ペコの絆', type: 'duo', partner: 'akane', count: 2, atk: 0.3, link: 'shizuku', heal: 0.3,
-              atkByLb: [0.3, 0.3, 0.45, 0.45, 0.6], countByLb: [2, 2, 3, 3, 3], combo: { window: 5, mult: 4, lb4: 1.5 },
+              atkByLb: [0.3, 0.3, 0.45, 0.45, 0.6], countByLb: [2, 2, 3, 3, 3], combo: { window: 5, mult: 2.5, lb4: 1.5 },
               desc: 'アカネと共に編成されている場合、シズクの攻撃+30%（顕現2で+45%、顕現4で+60%）、攻撃が2体（顕現2から3体）に当たるようになる。肉まん配給で、アカネのHPも30%回復する。2人のスキルを5秒以内に続けて使うと、合体技「異界の一矢一閃」が発動する' },
     cost: 8, hp: 746, atk: 110, def: 13, interval: 1.0, range: 3.4, redeploy: 20,
     profile: 'アカネと一緒に異世界から呼ばれた弓道部員。肉まんがあれば戦える。',
@@ -199,8 +199,8 @@ TD.CHARS = {
   },
   karin: {
     name: 'カリン', title: '火守りの薬師', rarity: 4, kind: 'tech', element: 'fire', role: 'priest',
-    trio: { id: 'frostflame', name: '紅蓮の絆', spMult: 0.5, regen: 0.02, regenFor: ['karin', 'nox'],
-            desc: 'セレス・ノクスと共に編成されている場合、炎の秘薬に必要なゲージが半分になり、カリンとノクスは毎秒最大HPの2%回復する' },
+    trio: { id: 'frostflame', name: '紅蓮の絆', spMult: 0.35, rallyMult: 1.6, regen: 0.02, regenFor: ['karin', 'nox'],
+            desc: 'セレス・ノクスと共に編成されている場合、炎の秘薬に必要なゲージが35%になり、攻撃力アップが1.6倍に強まる。さらにカリンとノクスは毎秒最大HPの2%回復する' },
     cost: 8, hp: 746, atk: 95, def: 11, interval: 1.6, range: 2.8, redeploy: 20,
     profile: '火山のふもとで薬屋を営む薬師。調合した秘薬は、飲めば力が湧いてくる。',
     skill: { name: '炎の秘薬', type: 'rally', sp: 24, dur: 10, atkMult: 1.3, ratio: 0.2,
@@ -496,7 +496,7 @@ TD.GACHA = {
   ],
 };
 // ステージ報酬の経験の書（勝利時）
-TD.stageExp = st => st.exp || Math.round(300 * st.hpScale);
+TD.stageExp = st => st.exp || Math.round(30 * (1 + (st.recLv || 1) / 14)) * 10;   // 推奨レベルが高いほど多い（敵の強さとは別に決める）
 // 戦闘に出たキャラ（一度でも配置したキャラ）は、経験の書とは別に、それぞれ直接経験値を得る（ステージの経験の書の半分。負けた時は経験の書と同じく2割）
 TD.BATTLE_EXP_RATIO = 0.5;
 

@@ -101,7 +101,7 @@ window.TD = window.TD || {};
       const ids = party.map(p => p.id);
       for (const c of this.cards) {
         c.def.trioOn = TD.trioActive(c.def, ids);
-        if (c.def.trioOn && c.def.trio.spMult && c.def.skill) c.def = Object.assign({}, c.def, { skill: Object.assign({}, c.def.skill, { sp: Math.round(c.def.skill.sp * c.def.trio.spMult) }) });
+        if (c.def.trioOn && c.def.trio.spMult && c.def.skill) c.def = Object.assign({}, c.def, { skill: Object.assign({}, c.def.skill, { sp: Math.round(c.def.skill.sp * c.def.trio.spMult) }, c.def.trio.rallyMult ? { atkMult: c.def.trio.rallyMult } : {}) });   // 紅蓮の絆：秘薬が早くたまり、攻撃アップも強まる
       }
       this.elixirT = 0;   // カリンの炎の秘薬の効果時間（トリオの強化条件）
       // ★5のカットイン用の立ち絵を先に読み込んでおく（初回の発動で絵が間に合わないのを防ぐ）
@@ -789,7 +789,7 @@ window.TD = window.TD || {};
 
     // アカネとシズク（デュオ）：スキルが互いを助ける
     //   アカネの一閃・疾風 → シズクのスキルゲージが半分たまる／シズクの肉まん配給 → アカネのHPが30%回復
-    // 合体技「異界の一矢一閃」：フィールドの敵すべてに、2人の攻撃力それぞれ400%ずつのダメージ。そのあとアカネのSPが半分たまる
+    // 合体技「異界の一矢一閃」：フィールドの敵すべてに、2人の攻撃力それぞれ250%ずつのダメージ。そのあとアカネのSPが半分たまる
     duoCombo(a, b, cb) {
       const both4 = (a.def.lb || 0) >= 4 && (b.def.lb || 0) >= 4;
       const power = (this.atkOf(a) + this.atkOf(b)) * cb.mult * (both4 ? cb.lb4 : 1);
@@ -1209,7 +1209,7 @@ window.TD = window.TD || {};
       // 護衛：避難の馬車が道を進む。拠点まで届けば守りきり、壊されると負け
       if (st.escort && !this.escort && this.time >= (st.escort.start || 0)) {
         const E = st.escort, path = this.routeFor(E.s || 0, E.g);
-        const def = { name: E.name || '避難の馬車', element: 'light', role: 'shield', rarity: 0, hp: E.hp, atk: 0, def: E.def || 40, interval: 99, range: 0, block: E.block || 2, cost: 0, lines: {} };
+        const def = { name: E.name || '避難の馬車', element: 'light', role: 'shield', rarity: 0, hp: Math.round(E.hp * (st.hpScale || 1)), atk: 0, def: E.def || 40, interval: 99, range: 0, block: E.block || 2, cost: 0, lines: {} };
         const p0 = path[Math.min(path.length - 2, E.ahead || 2)];   // 出現口より少し先から出発する
         this.escort = { id: ++this.uid, card: { id: 'escort', def, temp: true }, def, cx: Math.floor(p0.x / T), cy: Math.floor(p0.y / T), x: p0.x, y: p0.y,
           hp: def.hp, maxHp: def.hp, sp: 0, cd: 99, blocking: [], buff: null, buffT: 0, melee: true, flash: 0, angle: Math.PI / 2, temp: true, ttl: Infinity, escortObj: true, path, pi: path.indexOf(p0) + 1, speed: E.speed || 0.3 };

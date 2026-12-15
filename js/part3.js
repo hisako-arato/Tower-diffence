@@ -23,7 +23,7 @@ window.TD = window.TD || {};
   // ---------- 第1章 混沌の未来（王が勝った世界） ----------
   // 六柱とリンはこの世界の支配者側なので使えない（banDark）。不死：ボス以外の敵は一度だけ起き上がる（immortal）
   const C1 = '第三部 第1章 混沌の未来';
-  const P = o => Object.assign({ part: 3, chapter: C1, banDark: true, lives: 10, mana: 26, hpScale: 4.2, reward: 200, recLv: 60 }, o);
+  const P = o => Object.assign({ part: 3, chapter: C1, banDark: true, lives: 10, mana: 36, hpScale: 4.2, reward: 200, recLv: 60 }, o);
   TD.STAGES.push(
     P({ id: 'Ⅲ1-1', name: '時の狭間', after: '外5-1', theme: 'abyss', map: mapOf('2-3'),
       brief: '時の狭間に漂う、二つの世界の記憶が襲ってきます。第三部では、第三部用の編成で出撃します。この章では、六柱とリンは別の世界の支配者側にいるため使えません。',
@@ -51,8 +51,8 @@ window.TD = window.TD || {};
         { t: 3, e: 'ironSoldier', n: 4, gap: 1.5, s: 'alt' }, { t: 12, e: 'echoPlague', n: 3, gap: 1.6, s: 'alt' }, one('gb_verumina', 30, 0),
         { t: 34, e: 'chaosWisp', n: 5, gap: 1.0, s: 'alt' }, { t: 48, e: 'ironGunner', n: 5, gap: 1.1, s: 'alt' }, { t: 58, e: 'chaosHound', n: 8, gap: 0.6, s: 'alt' },
       ] }),
-    P({ id: 'Ⅲ1-5', name: '混沌の渦', immortal: true, theme: 'abyss', reward: 300, map: mapOf('5-3'),
-      vortex: { frac: 0.6, from: 0, first: 12, every: 3.5, until: 70, pool: chaosPool },
+    P({ id: 'Ⅲ1-5', name: '混沌の渦', immortal: true, lives: 20, mana: 40, theme: 'abyss', reward: 300, map: mapOf('5-3'),
+      vortex: { frac: 0.6, from: 0, first: 12, every: 5, until: 70, pool: chaosPool },
       brief: '世界を飲み込む「混沌の渦」の中心です。四方から敵が押し寄せ、渦からは休みなく敵があふれます。渦の核「混沌の獣」は、そばに猟犬を呼び続けます。',
       waves: [
         { t: 3, e: 'chaosHound', n: 6, gap: 0.8, s: 'all' }, { t: 14, e: 'ironSoldier', n: 4, gap: 1.4, s: 'all' }, { t: 24, e: 'chaosWisp', n: 5, gap: 1.0, s: 'all' },

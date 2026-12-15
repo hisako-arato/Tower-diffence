@@ -41,7 +41,7 @@ window.TD = window.TD || {};
   TD.STAGES.push(
     // ===== 外伝 第3章 光の呼び声 =====
     G({ id: '外3-1', chapter: C3, name: '神の目覚め', after: 'Ⅱ2-5', maxR: 3, map: mapOf('1-4'),
-      escort: { s: 0, start: 0.5, ahead: 3, hp: 5000, speed: 0.28, block: 2, name: '避難の馬車' },
+      escort: { s: 0, start: 0.5, ahead: 3, hp: 12000, speed: 0.28, block: 2, name: '避難の馬車' },
       brief: '王都の民を乗せた「避難の馬車」が、魔物に追われながら王都へ向かいます。馬車を拠点まで守り抜けば勝ち、壊されると負けです。馬車は、敵に足止めされている間は進めません。ルミナと★3の英雄で守りましょう。',
       waves: [
         { t: 3, e: 'echoGoblin', n: 6, gap: 1.0 }, { t: 14, e: 'echoWolf', n: 6, gap: 0.8 }, { t: 26, e: 'echoMage', n: 4, gap: 1.4 },
